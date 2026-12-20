@@ -32,6 +32,7 @@ python snapshot.py --fetch
 ```bash
 python -m unittest -v
 python verify_gpu.py
+python audit.py
 python -u experiment.py pilot --out runs/pilot-new
 python diagnose.py runs/pilot-new/dev.jsonl
 python -u experiment.py first_error --steps 2 --out runs/smoke-new
@@ -39,7 +40,9 @@ python -u experiment.py dev --adapter runs/smoke-new/adapter --out runs/reload-n
 python -u experiment.py first_error --steps 10 --out runs/timing-new
 ```
 
-每次运行需新输出目录，避免覆盖。单元测试只需要 PyTorch。Windows 本机使用 `& "$HOME\anaconda3\envs\torch\python.exe" -m unittest -v`。在 H800 上，`verify_gpu.py` 用真实分词器、随机初始化的小型 Qwen 和固定样例检查两步更新及独立重载。该检查不计入模型效果。
+每次运行需新输出目录，避免覆盖。单元测试只需要 PyTorch。Windows 本机使用 `& "$HOME\anaconda3\envs\torch\python.exe" -m unittest -v`。在 H800 上，`verify_gpu.py` 用真实分词器、随机初始化的小型 Qwen 和固定样例检查两步更新及独立重载。该检查不计入模型效果。`audit.py` 在已有本轮 11 份日志的目录执行，重算采样统计和训练优势，并校验本地存在的适配器，再生成 [summary.csv](results/summary.csv)。
+
+首次采样 `pilot-01` 使用原型提示，对应 `--prompt-style original`。其余运行默认 `--prompt-style plain`，统一要求只输出整数列表，禁用反引号。两个版本的程序、真值、评分、生成参数相同。新版本只从程序文本构建输入。所有正式对比须使用同一提示。
 
 - `pilot` 对开发集 64 题各采样 4 次并在同一批回答上重算全部模式。`dev` 对同一开发集贪心解码。训练仅从 2,048 道训练题取样。
 - `args.json` 记录代码摘要、模型指纹、配置、输入数据摘要、初始化和运行耗时、显存峰值。模型指纹由元数据与权重文件大小计算，完整权重真实性另用 `snapshot.py` 核对。

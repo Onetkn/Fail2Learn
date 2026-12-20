@@ -47,10 +47,23 @@ def generation(tok, sample, end_ids):
                             **(dict(top_k=0, top_p=1., temperature=1.) if sample else {}))
 
 
+def messages(row, style):
+    if style == 'original':
+        return [dict(role='user', content=row['question'])]
+    if style != 'plain':
+        raise ValueError(style)
+    system = ('You are a Python interpreter. Reply only with a bare list of integers. '
+              'Start your answer with [ and end with ]. Never use backticks or prose.')
+    request = ('Execute the following Python code. Track s through each iteration.\n\n'
+               + row['code'] + '\n\nReturn every printed value in order in a single list. '
+               'Example of the required format: [2, -1, 4]. Output the list alone.')
+    return [dict(role='system', content=system), dict(role='user', content=request)]
+
+
 @torch.inference_mode()
-def generate(model, tok, cfg, rows, step, version):
+def generate(model, tok, cfg, rows, step, version, style='plain'):
     model.eval()
-    prompts = [tok.apply_chat_template([dict(role='user', content=r['question'])],
+    prompts = [tok.apply_chat_template(messages(r, style),
                                         tokenize=False, add_generation_prompt=True) for r in rows]
     x = tok(prompts, add_special_tokens=False, padding=True,
             return_tensors='pt').to(model.device)
@@ -97,7 +110,7 @@ def train(args, out, model, tok, cfg, data, version):
         if len(order) < args.prompts:
             order = rng.sample(data, len(data))
         batch, order = order[:args.prompts], order[args.prompts:]
-        records = generate(model, tok, cfg, batch, step, version)
+        records = generate(model, tok, cfg, batch, step, version, args.prompt_style)
         sampled = tick()
         assign(records, args.action, args.seed)
         summary = diagnose(records, args.seed)
@@ -122,7 +135,7 @@ def train(args, out, model, tok, cfg, data, version):
 def infer(args, out, model, tok, cfg, data, version, split):
     rows = []
     for i in range(0, len(data), args.prompts):
-        chunk = generate(model, tok, cfg, data[i:i+args.prompts], 0, version)
+        chunk = generate(model, tok, cfg, data[i:i+args.prompts], 0, version, args.prompt_style)
         append(out/f'{split}.jsonl', chunk)
         rows.extend(chunk)
         print(f'{split}: {len(rows)} responses', flush=True)
@@ -140,6 +153,7 @@ def main():
     p.add_argument('--model', default=os.environ.get('MODEL'))
     p.add_argument('--out', required=True)
     p.add_argument('--adapter')
+    p.add_argument('--prompt-style', choices=['plain', 'original'], default='plain')
     p.add_argument('--split', choices=['test', 'long'])
     p.add_argument('--prompts', type=int, default=8)
     p.add_argument('--steps', type=int, default=2)

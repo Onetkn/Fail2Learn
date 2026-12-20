@@ -1,0 +1,106 @@
+{
+  "groups": 64,
+  "samples": 256,
+  "all_wrong": 59,
+  "valid": 0.50390625,
+  "final": 0.0234375,
+  "exact": 0.01171875,
+  "first_error": {
+    "1": 107,
+    "2": 14,
+    "exact": 3,
+    "3": 4,
+    "5": 1
+  },
+  "reasons": {
+    "invalid_json": 127
+  },
+  "aligned_groups": 3,
+  "aligned_rate": 0.046875,
+  "token_evidence": true,
+  "modes": {
+    "binary": {
+      "pre_alignment_active": 0,
+      "pre_alignment_rate": 0.0,
+      "recovered": 0,
+      "recovery_rate": 0.0,
+      "added_group_rate": 0.0,
+      "active_groups": 5,
+      "nonzero": 299,
+      "tokens": 4104,
+      "nonzero_rate": 0.07285575048732944,
+      "mean_abs_adv": 0.06294847429379617,
+      "branches": {
+        "binary": 64
+      }
+    },
+    "trace_scalar": {
+      "pre_alignment_active": 0,
+      "pre_alignment_rate": 0.0,
+      "recovered": 0,
+      "recovery_rate": 0.0,
+      "added_group_rate": 0.0,
+      "active_groups": 5,
+      "nonzero": 299,
+      "tokens": 4104,
+      "nonzero_rate": 0.07285575048732944,
+      "mean_abs_adv": 0.06294847429379617,
+      "branches": {
+        "invalid_or_truncated": 56,
+        "trace_scalar": 3,
+        "binary": 5
+      }
+    },
+    "step": {
+      "pre_alignment_active": 0,
+      "pre_alignment_rate": 0.0,
+      "recovered": 0,
+      "recovery_rate": 0.0,
+      "added_group_rate": 0.0,
+      "active_groups": 5,
+      "nonzero": 299,
+      "tokens": 4104,
+      "nonzero_rate": 0.07285575048732944,
+      "mean_abs_adv": 0.06294847429379617,
+      "branches": {
+        "invalid_or_truncated": 56,
+        "step": 3,
+        "binary": 5
+      }
+    },
+    "first_error": {
+      "pre_alignment_active": 0,
+      "pre_alignment_rate": 0.0,
+      "recovered": 0,
+      "recovery_rate": 0.0,
+      "added_group_rate": 0.0,
+      "active_groups": 5,
+      "nonzero": 299,
+      "tokens": 4104,
+      "nonzero_rate": 0.07285575048732944,
+      "mean_abs_adv": 0.06294847429379617,
+      "branches": {
+        "invalid_or_truncated": 56,
+        "first_error": 3,
+        "binary": 5
+      }
+    },
+    "step_shuffle": {
+      "pre_alignment_active": 0,
+      "pre_alignment_rate": 0.0,
+      "recovered": 0,
+      "recovery_rate": 0.0,
+      "added_group_rate": 0.0,
+      "active_groups": 5,
+      "nonzero": 299,
+      "tokens": 4104,
+      "nonzero_rate": 0.07285575048732944,
+      "mean_abs_adv": 0.06294847429379617,
+      "branches": {
+        "invalid_or_truncated": 56,
+        "step_shuffle": 3,
+        "binary": 5
+      }
+    }
+  }
+}

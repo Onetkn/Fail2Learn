@@ -1,0 +1,6 @@
+{
+  "steps": 2,
+  "mean_seconds": 2.040551814250648,
+  "cumulative_tokens": 889,
+  "updates_with_gradient": 2
+}

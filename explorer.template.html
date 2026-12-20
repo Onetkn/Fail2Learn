@@ -55,7 +55,7 @@ function score(p,m,s,k){
  if(k==='pair_acc')return +(last(v[0],t[0])&&last(v[1],t[1]));
  return v.reduce((acc,x,i)=>acc+Number(!!x&&(k==='final'?last(x,t[i]):k==='first'?x[0]===t[i][0]:x.every((n,j)=>n===t[i][j]))),0)/2
 }
-const sign=n=>(n>0?'+':'')+Number(n).toFixed(2);
+const sign=n=>(n>0?'+':n<0?'−':'')+(Math.round((Math.abs(Number(n))+1e-10)*100)/100).toFixed(2);
 function overview(){
  const split=get('split').value,pairs=D.examples[split],k=get('metric').value;
  const r=D.effects.find(x=>x.split===split&&x.metric===k);

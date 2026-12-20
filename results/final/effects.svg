@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="604" viewBox="0 0 1060 604" role="img">
+<title>成对末值准确率，E4 减各对照，单位为百分点</title>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="1060" height="604" fill="#fafbf9"/>
+<text x="28" y="43" font-size="25" font-weight="600" fill="#172f36" text-anchor="start">E4 相对各对照的成对末值准确率差</text>
+<text x="28" y="73" font-size="16" font-weight="400" fill="#51676e" text-anchor="start">常规测试 256 对  /  长循环 128 对</text>
+<text x="1030" y="43" font-size="17" font-weight="400" fill="#51676e" text-anchor="end">百分点  ·  配对 95% 区间</text>
+<text x="28" y="114" font-size="15" font-weight="400" fill="#51676e" text-anchor="start">对照方法</text>
+<text x="218" y="114" font-size="15" font-weight="400" fill="#51676e" text-anchor="start">评测范围</text>
+<text x="840" y="114" font-size="15" font-weight="400" fill="#51676e" text-anchor="end">差值</text>
+<text x="1030" y="114" font-size="15" font-weight="400" fill="#51676e" text-anchor="end">95% 区间</text>
+<text x="381" y="114" font-size="14" font-weight="400" fill="#51676e" text-anchor="middle">-6</text>
+<line x1="381" x2="381" y1="128" y2="534" stroke="#d6dfdd" stroke-width="1"/>
+<text x="439" y="114" font-size="14" font-weight="400" fill="#51676e" text-anchor="middle">-4</text>
+<line x1="439" x2="439" y1="128" y2="534" stroke="#d6dfdd" stroke-width="1"/>
+<text x="497" y="114" font-size="14" font-weight="400" fill="#51676e" text-anchor="middle">-2</text>
+<line x1="497" x2="497" y1="128" y2="534" stroke="#d6dfdd" stroke-width="1"/>
+<text x="555" y="114" font-size="14" font-weight="400" fill="#51676e" text-anchor="middle">0</text>
+<line x1="555" x2="555" y1="128" y2="534" stroke="#51676e" stroke-width="1.4"/>
+<text x="613" y="114" font-size="14" font-weight="400" fill="#51676e" text-anchor="middle">+2</text>
+<line x1="613" x2="613" y1="128" y2="534" stroke="#d6dfdd" stroke-width="1"/>
+<text x="671" y="114" font-size="14" font-weight="400" fill="#51676e" text-anchor="middle">+4</text>
+<line x1="671" x2="671" y1="128" y2="534" stroke="#d6dfdd" stroke-width="1"/>
+<text x="729" y="114" font-size="14" font-weight="400" fill="#51676e" text-anchor="middle">+6</text>
+<line x1="729" x2="729" y1="128" y2="534" stroke="#d6dfdd" stroke-width="1"/>
+<line x1="28" x2="1030" y1="127" y2="127" stroke="#d6dfdd" stroke-width="1"/>
+<line x1="28" x2="1030" y1="424" y2="424" stroke="#d6dfdd" stroke-width="1"/>
+<text x="28" y="160" font-size="17" font-weight="600" fill="#172f36" text-anchor="start">E1  末值二值</text>
+<text x="218" y="159" font-size="14" font-weight="600" fill="#04695f" text-anchor="start">主对比 · 三种子</text>
+<line x1="558.7760416666666" x2="709.8177083333333" y1="154" y2="154" stroke="#04695f" stroke-width="2.5"/>
+<line x1="558.7760416666666" x2="558.7760416666666" y1="148" y2="160" stroke="#04695f" stroke-width="1.8"/>
+<line x1="709.8177083333333" x2="709.8177083333333" y1="148" y2="160" stroke="#04695f" stroke-width="1.8"/>
+<circle cx="630.5208333333333" cy="154" r="6" fill="#04695f"/>
+<text x="840" y="160" font-size="17" font-weight="600" fill="#04695f" text-anchor="end">+2.60</text>
+<text x="1030" y="160" font-size="16" font-weight="400" fill="#172f36" text-anchor="end">[+0.13, +5.34]</text>
+<text x="28" y="209" font-size="17" font-weight="400" fill="#172f36" text-anchor="start">E2  轨迹标量</text>
+<text x="218" y="208" font-size="14" font-weight="400" fill="#51676e" text-anchor="start">三种子</text>
+<line x1="539.8958333333334" x2="600.3125" y1="203" y2="203" stroke="#51676e" stroke-width="2.5"/>
+<line x1="539.8958333333334" x2="539.8958333333334" y1="197" y2="209" stroke="#51676e" stroke-width="1.8"/>
+<line x1="600.3125" x2="600.3125" y1="197" y2="209" stroke="#51676e" stroke-width="1.8"/>
+<circle cx="570.1041666666666" cy="203" r="6" fill="#51676e"/>
+<text x="840" y="209" font-size="17" font-weight="600" fill="#51676e" text-anchor="end">+0.52</text>
+<text x="1030" y="209" font-size="16" font-weight="400" fill="#172f36" text-anchor="end">[-0.52, +1.56]</text>
+<text x="28" y="258" font-size="17" font-weight="400" fill="#172f36" text-anchor="start">E3  不屏蔽后续步骤</text>
+<text x="218" y="257" font-size="14" font-weight="400" fill="#51676e" text-anchor="start">种子 42</text>
+<line x1="521.015625" x2="588.984375" y1="252" y2="252" stroke="#51676e" stroke-width="2.5"/>
+<line x1="521.015625" x2="521.015625" y1="246" y2="258" stroke="#51676e" stroke-width="1.8"/>
+<line x1="588.984375" x2="588.984375" y1="246" y2="258" stroke="#51676e" stroke-width="1.8"/>
+<circle cx="555.0" cy="252" r="6" fill="#51676e"/>
+<text x="840" y="258" font-size="17" font-weight="600" fill="#51676e" text-anchor="end">0.00</text>
+<text x="1030" y="258" font-size="16" font-weight="400" fill="#172f36" text-anchor="end">[-1.17, +1.17]</text>
+<text x="28" y="307" font-size="17" font-weight="400" fill="#172f36" text-anchor="start">E5  列内打乱</text>
+<text x="218" y="306" font-size="14" font-weight="400" fill="#51676e" text-anchor="start">种子 42</text>
+<line x1="555.0" x2="736.25" y1="301" y2="301" stroke="#51676e" stroke-width="2.5"/>
+<line x1="555.0" x2="555.0" y1="295" y2="307" stroke="#51676e" stroke-width="1.8"/>
+<line x1="736.25" x2="736.25" y1="295" y2="307" stroke="#51676e" stroke-width="1.8"/>
+<circle cx="645.625" cy="301" r="6" fill="#51676e"/>
+<text x="840" y="307" font-size="17" font-weight="600" fill="#51676e" text-anchor="end">+3.13</text>
+<text x="1030" y="307" font-size="16" font-weight="400" fill="#172f36" text-anchor="end">[0.00, +6.25]</text>
+<text x="28" y="356" font-size="17" font-weight="400" fill="#172f36" text-anchor="start">E2  仅数字加权</text>
+<text x="218" y="355" font-size="14" font-weight="400" fill="#51676e" text-anchor="start">种子 42</text>
+<line x1="521.015625" x2="622.96875" y1="350" y2="350" stroke="#51676e" stroke-width="2.5"/>
+<line x1="521.015625" x2="521.015625" y1="344" y2="356" stroke="#51676e" stroke-width="1.8"/>
+<line x1="622.96875" x2="622.96875" y1="344" y2="356" stroke="#51676e" stroke-width="1.8"/>
+<circle cx="566.328125" cy="350" r="6" fill="#51676e"/>
+<text x="840" y="356" font-size="17" font-weight="600" fill="#51676e" text-anchor="end">+0.39</text>
+<text x="1030" y="356" font-size="16" font-weight="400" fill="#172f36" text-anchor="end">[-1.17, +2.34]</text>
+<text x="28" y="405" font-size="17" font-weight="400" fill="#172f36" text-anchor="start">SFT  监督学习</text>
+<text x="218" y="404" font-size="14" font-weight="400" fill="#51676e" text-anchor="start">种子 42</text>
+<line x1="373.75" x2="555.0" y1="399" y2="399" stroke="#51676e" stroke-width="2.5"/>
+<line x1="373.75" x2="373.75" y1="393" y2="405" stroke="#51676e" stroke-width="1.8"/>
+<line x1="555.0" x2="555.0" y1="393" y2="405" stroke="#51676e" stroke-width="1.8"/>
+<circle cx="464.375" cy="399" r="6" fill="#51676e"/>
+<text x="840" y="405" font-size="17" font-weight="600" fill="#51676e" text-anchor="end">-3.13</text>
+<text x="1030" y="405" font-size="16" font-weight="400" fill="#172f36" text-anchor="end">[-6.25, 0.00]</text>
+<text x="28" y="464" font-size="17" font-weight="600" fill="#172f36" text-anchor="start">E1  末值二值</text>
+<text x="218" y="463" font-size="14" font-weight="600" fill="#04695f" text-anchor="start">长循环 · 三种子</text>
+<line x1="585.0195312500001" x2="728.6979166666666" y1="458" y2="458" stroke="#04695f" stroke-width="2.5"/>
+<line x1="585.0195312500001" x2="585.0195312500001" y1="452" y2="464" stroke="#04695f" stroke-width="1.8"/>
+<line x1="728.6979166666666" x2="728.6979166666666" y1="452" y2="464" stroke="#04695f" stroke-width="1.8"/>
+<circle cx="645.625" cy="458" r="6" fill="#04695f"/>
+<text x="840" y="464" font-size="17" font-weight="600" fill="#04695f" text-anchor="end">+3.13</text>
+<text x="1030" y="464" font-size="16" font-weight="400" fill="#172f36" text-anchor="end">[+1.04, +5.99]</text>
+<text x="28" y="513" font-size="17" font-weight="400" fill="#172f36" text-anchor="start">E2  轨迹标量</text>
+<text x="218" y="512" font-size="14" font-weight="400" fill="#51676e" text-anchor="start">长循环 · 三种子</text>
+<line x1="547.4479166666666" x2="630.5208333333333" y1="507" y2="507" stroke="#51676e" stroke-width="2.5"/>
+<line x1="547.4479166666666" x2="547.4479166666666" y1="501" y2="513" stroke="#51676e" stroke-width="1.8"/>
+<line x1="630.5208333333333" x2="630.5208333333333" y1="501" y2="513" stroke="#51676e" stroke-width="1.8"/>
+<circle cx="585.2083333333334" cy="507" r="6" fill="#51676e"/>
+<text x="840" y="513" font-size="17" font-weight="600" fill="#51676e" text-anchor="end">+1.04</text>
+<text x="1030" y="513" font-size="16" font-weight="400" fill="#172f36" text-anchor="end">[-0.26, +2.60]</text>
+<line x1="28" x2="1030" y1="535" y2="535" stroke="#d6dfdd" stroke-width="1"/>
+<text x="28" y="564" font-size="15" font-weight="400" fill="#51676e" text-anchor="start">零线右侧表示 E4 准确率更高。上方六行为常规测试，下方两行为长循环测试。</text>
+<text x="28" y="586" font-size="15" font-weight="400" fill="#51676e" text-anchor="start">逐对保留方法和种子的对应关系，重采样 10,000 次。区间只描述题目抽样波动。</text>
+</svg>

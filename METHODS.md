@@ -34,9 +34,15 @@ SFT 只使用每题一条正确轨迹和 EOS，按每条真实目标长度计算
 4. 恢复率以全部末值全错组为分母，以至少有一个非零 Token 权重的全错组为分子。相同轨迹上的反事实重算见 [mechanism.py](mechanism.py)。恢复率量化信号覆盖，无法替代测试集表现。
 5. 外部任务使用 [CRUXEval-O 全部 800 题](formal/reference/SOURCE.md)，复用原始直接输出提示和原始文字前缀，不加聊天模板。五个固定检查点各贪心输出一次，最多 128 个新 Token。只做安全的字面量判等。对外部任务按题重采样，不能当成官方执行评分。
 
+## 结果出来后增加的诊断
+
+以下分析没有参与训练、模型选择和主检验。按阈值在循环列表中为最小、居中或最大分层，并另按循环长度分层。每层保留同一道题的所有训练种子。报告中的计数可合并种子，置信区间始终按不同程序对抽样。
+
+额外的双侧符号翻转检查先对每对程序的 E4 − E1 成功指示跨种子求和。假设零假设下每个程序对内两种方法可交换，且各对独立翻转，令每个非零差值以相同概率取正负号。用整数计数递推枚举精确分布，计算绝对和至少与观测值同样大的比例。该检查与事先固定的百分位 bootstrap 使用不同的假设，尤其在只有少数题对产生净差异时，两者对零点附近的判断可能不同。三个种子不足以刻画训练随机性的总体分布。
+
 ## 复核命令
 
-已有本地工作区可直接使用以下命令。若从只含 Git 的副本开始，在项目目录解压 `formal/records.zip`。适配器权重单独保存在工作区。没有权重时仍可核对归档内的原始记录及评分，完整模型文件校验需要备份的权重。
+已有本地工作区可直接使用以下命令。若从只含 Git 的副本开始，先执行 `python bundle.py restore` 恢复并校验 166 份 JSON / JSONL 文件，将下面的 `verify` 改为 `verify --records-only`。适配器权重单独保存在工作区。没有权重时仍可核对归档内的原始记录及评分，完整模型文件校验需要备份的权重。
 
 ```powershell
 $python = "$HOME\anaconda3\envs\torch\python.exe"
@@ -44,7 +50,10 @@ $python = "$HOME\anaconda3\envs\torch\python.exe"
 & $python bundle.py verify
 & $python research.py all
 & $python mechanism.py
+& $python strata.py
+& $python costs.py
 & $python render_results.py
+& $python plot_results.py
 ```
 
 新机器从头训练时，先按 [README](README.md) 配置环境和本地模型快照。把项目放到 `/root/autodl-tmp/Fail2Learn`，确保正式输出目录为空，保留 formal 下的协议、参考数据和脚本。执行 `bash formal/continue.sh`。该脚本可从头运行全部训练及评测，也可跳过已有完整结果。默认不会自动关机。随后执行 `python bundle.py create` 生成校验清单及记录压缩包。若复用已有权重生成结果，须先核对协议和哈希。

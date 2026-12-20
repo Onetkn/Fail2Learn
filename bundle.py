@@ -67,15 +67,47 @@ def verify(training_only, records_only=False):
     print('All',len(required),'files matched, including',len([n for n in required if n.endswith('.safetensors')]),'adapters')
 
 
+def restore():
+    """Rebuild only the raw data files in a code-only checkout. Never overwrite edits."""
+    lines = M.read_text(encoding='utf-8').splitlines()
+    expected = {f:h for h,f in (row.split('  ',1) for row in lines)}
+    if digest(Z) != expected[Z.as_posix()]:
+        raise ValueError('unexpected evidence archive')
+    root = R.resolve()
+    with ZipFile(Z) as archive:
+        paths = {f for f in expected if f.endswith(('.json','.jsonl'))}
+        if set(archive.namelist()) != paths:
+            raise ValueError('unexpected archive members')
+        for name in sorted(paths):
+            target = Path(name)
+            if not target.resolve().is_relative_to(root):
+                raise ValueError(name)
+            if target.exists():
+                if digest(target)!=expected[name]:
+                    raise FileExistsError('local record differs: '+name)
+                continue
+            data = archive.read(name)
+            if hashlib.sha256(data).hexdigest()!=expected[name]:
+                raise ValueError('record digest mismatch: '+name)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            with target.open('xb') as fp:
+                fp.write(data)
+    verify(False, records_only=True)
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=['create','verify'])
+    p.add_argument('action',choices=['create','verify','restore'])
     p.add_argument('--training-only',action='store_true')
     p.add_argument('--records-only',action='store_true')
     args=p.parse_args()
     if args.records_only and (args.action!='verify' or args.training_only):
         p.error('use verify --records-only')
-    if args.action=='verify':
+    if args.action=='restore':
+        if args.training_only:
+            p.error('restore always restores the full record set')
+        restore()
+    elif args.action=='verify':
         verify(args.training_only, args.records_only)
     else:
         create(args.training_only)

@@ -1,0 +1,5 @@
+split,contrast,metric,n_pairs,n_seeds,delta_pp,lo_pp,hi_pp,wins,losses
+crux,E4-base,literal_acc,800,1,0.25,-0.375,0.875,4,2
+crux,E4-binary-42,literal_acc,800,1,0.25,-0.375,0.875,4,2
+crux,E4-trace_scalar-42,literal_acc,800,1,0.25,-0.25,0.75,3,1
+crux,E4-sft-42,literal_acc,800,1,-0.375,-1.125,0.25,2,5

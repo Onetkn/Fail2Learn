@@ -1,49 +1,51 @@
-# Fail2Learn 启动验证 · 2026-12-20
+# Fail2Learn 结项记录
 
-**单卡端到端验证已完成。** 原型在本地 Git 的 `14d47eb`。主实验尚未开始，未在 test 或 long 上推理。远程目录为 `/root/autodl-tmp/Fail2Learn`，包含独立环境、底模和全部启动记录。6 份 LoRA 适配器也已复制回本地，未将权重加入 Git。
+2026-12-20 · Qwen2.5-Coder-7B-Instruct · AutoDL 单张 NVIDIA H800 PCIe
 
-## 已实现与实测
+**正式实验、评测与本地备份均已完成。** 已执行 AutoDL 关机命令，远端随即断开 SSH，复查时端口拒绝连接。未执行释放或删除实例操作。平台控制台的最终状态和账单未独立核实。
 
-| 项目 | 证据 |
+## 完成情况
+
+| 工作 | 可复核记录 |
 |---|---|
-| 原型数据和奖励回归、E1–E5、梯度、配对比较 | [13 项测试](results/tests-final.log) 和 [手算样例](results/gold.json) |
-| 真实分词器、负号、多位数、EOS、左右补齐与重载 | [Token 表和小模型检查](results/token-alignment-gpu.log) |
-| 单卡环境、权重校验 | [软件清单](results/environment.txt) 和 [14 个文件的 SHA-256](results/verified.sha256) |
-| 两轮开发采样、五种模式各两步、E4 独立十步、三次贪心开发评测 | [11 次运行汇总](results/summary.csv) 和 [分析](REPORT.md) |
-| 适配器 | [本地与服务器校验值](results/adapters.sha256)，十步结果在 `runs/timing-01/adapter` |
-| 可复核性 | 两端运行 `python audit.py` 得到相同的 CSV。训练首步 32 条回答的题目与动作 ID 完全相同。 |
-
-每个运行的 `args.json` 存有参数和代码摘要，`summary.json` 为当次结果。开发回答见 `dev.jsonl`，训练回答和指标见 `rollouts.jsonl`、`steps.jsonl`。全部采样、训练、评测均已结束，没有安排后台正式训练。实例没有关机。
+| 合成数据、解析、优势、梯度、配对统计与安全判分 | [20 个单元测试](results/final/tests.txt)，[原型开发记录](STARTUP.md) |
+| 13 组 LoRA 训练，每组 120 步 | [训练表](results/final/training.csv)，共 1,560 个优化器步，含 12 组 RL 和 1 组 SFT |
+| 底模和 13 个检查点的常规与长循环评测 | [28 份结果](results/final/summary.csv)，合计 10,752 条回答，另列三种子均值 |
+| 五个模型各评 800 道外部题 | [全量字面量判等](results/final/external.csv)，共 4,000 条回答 |
+| 同批重算、置信区间、题型与错误分析 | [同批重算](results/final/same_batch.csv) · [配对区间](results/final/comparisons.csv) · [敏感性分析](results/final/sensitivity.csv) |
+| 备份 | [完整清单](formal/manifest.sha256) 中 193 个文件在远端和本地均校验通过，含 13 份正式适配器 |
 
 ## 时间与费用
 
-十步 E4 共生成 4,533 个 Token，10 次梯度非零，平均 1.713 秒/步，初始化 5.03 秒，训练含保存 17.21 秒，峰值分配显存 18.39 GiB。下表按计划里举例的 6 元/卡时换算。实际单价、计费起点、优惠和账单未核实。
+以下时间均为北京时间，来自服务器日志和 SSH 命令输出。**正式队列结束后，实例又开了约 4 小时 15 分钟。** 当时安排了后台训练、评测和服务器打包，关机需要本地完成回传与校验后触发。原 SSH 会话中断后，直至 23:37 重新连接才完成这一步，未能及时关机。
 
-| 范围 | 时长 | 按示例单价估算 |
+| 时间 | 事件 |
+|---|---|
+| 13:19:19 | 首轮远端环境检查，之后下载模型并运行开发验证 |
+| 约 14:00 | 首轮调试结束，实例保持开机 |
+| 18:37:06 | 正式训练开始 |
+| 19:15:12 | 进入留出集评测 |
+| 19:18:47 | 进入公开题评测 |
+| 19:24:17 | 全部正式计算结束 |
+| 19:24:20 | 服务器打包校验完成 |
+| 23:37 至 23:38 | 重新连接，回传剩余结果，按文件逐项核对 |
+| 23:38:56 | 检查显存占用为 0，执行 `/usr/bin/shutdown` |
+| 23:39:10 起 | SSH 复查连接被拒绝 |
+
+按计划中的 **6 元/卡时** 换算以下情景。[AutoDL 按量计费说明](https://www.autodl.com/docs/price/) 以实例开关机时间为准。没有读取账户账单或核实实际单价，以下均为估算，不能当作实际扣费。
+
+| 口径 | 时间 | 示例费用 |
 |---|---:|---:|
-| 11 次运行记录的初始化和运行合计，未计下载、空闲与部分进程启动 | 120.60 秒 | 0.20 元 |
-| 从首次远端检查至 13:57 复核，含上述运行、下载和等待 | 约 38 分钟 | 约 3.80 元 |
-| 预计单个 120 步训练，未计初始化、评测与空闲 | 约 206 秒 | 约 0.34 元 |
-| 预计 E1、E2、E4 各 120 步，未计初始化、评测与空闲 | 约 617 秒 | 约 1.03 元 |
+| 正式训练和评测队列，含进程切换 | 47 分 11 秒 | 4.72 元 |
+| 正式队列完成至关机命令 | 4 小时 14 分 39 秒 | 25.47 元 |
+| 正式队列开始至关机命令 | 5 小时 1 分 50 秒 | 30.18 元 |
+| 若从第一次环境检查至关机始终按量开机，含开发、两次等待和正式实验 | 10 小时 19 分 37 秒 | 61.96 元 |
 
-两项已用时间互有包含，不能相加。实际生成长度和机器状态会影响后续时间。
+各项存在包含关系。最后一行不包含首次检查之前的租用时长。单独累计程序内计时为 2,793.37 秒，见 [逐项计时](results/final/costs.csv)，与队列墙钟时间相差约 38 秒，主要包含解释器启动及进程切换。训练峰值为 57.51 GiB，采用 PyTorch 已分配显存口径。
 
-## 继续运行
+## 文件与复核
 
-登录后可重算日志或复评已有十步适配器。输出目录需未使用。
-
-```bash
-cd /root/autodl-tmp/Fail2Learn
-source .venv/bin/activate
-export MODEL="$PWD/Qwen2.5-Coder-7B-Instruct" CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1
-python audit.py
-python -u experiment.py dev --adapter runs/timing-01/adapter --out runs/dev-recheck
-```
-
-以下是预算和配置确认后的候选命令，本轮未执行。使用同一种子、提示和更新预算。原型 TRL 训练路径尚未实测。正式训练、冻结后配对评测、长循环、CRUXEval-O、跨种子稳定性均未验证。
-
-```bash
-for mode in binary trace_scalar first_error; do
-    bash arm.sh 0 "$mode" 42 120 || break
-done
-```
+- [原始记录压缩包](formal/records.zip) 收录 166 份 JSON / JSONL。包含配置、每步采样、训练记录、SFT 目标和各评测的逐题回答。日志用 [final-logs.tar.gz](formal/final-logs.tar.gz) 另存，时间为 UTC。归档中的 `check-model.log` 是在项目目录误用相对路径的失败检查。后续针对实际模型目录用 `snapshot.py` 重新核对，14 份哈希均与 [启动清单](results/verified.sha256) 一致。
+- 正式适配器在本地 `formal/<方法>-<种子>/adapter/`，例如 [E4 种子 42](formal/first_error-42/adapter) 和 [SFT](formal/sft-42/adapter)。模型权重没有进 Git 或轻量归档。启动阶段的 6 份适配器另存于 `runs/`。远端目录为 `/root/autodl-tmp/Fail2Learn`，无需开机即可在本地完成统计复核。
+- 训练参数、底模 SHA-256、统计方法和重跑命令见 [METHODS.md](METHODS.md)。[formal/protocol.json](formal/protocol.json) 于首次查看测试结果前固定，评测环境中记录了协议哈希。分层分析与逐对符号翻转是看到结果后增加的诊断，未用来选模型、改提示或补训。
+- 本次使用 Transformers 和 PEFT 自定义同步更新，不包含旧 TRL 路径的正式训练、公开题代码执行评分或通用代码生成测评。研究结论以 [REPORT.md](REPORT.md) 为准。

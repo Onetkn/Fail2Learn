@@ -1,0 +1,25 @@
+test_alignment_and_truncation (test_credit.TestCredit.test_alignment_and_truncation) ... ok
+test_common_gate (test_credit.TestCredit.test_common_gate) ... ok
+test_gold (test_credit.TestCredit.test_gold) ... ok
+test_groups (test_credit.TestCredit.test_groups) ... ok
+test_legacy (test_credit.TestCredit.test_legacy) ... ok
+test_shuffle (test_credit.TestCredit.test_shuffle) ... ok
+test_causal_shift_padding (test_credit.TestLoss.test_causal_shift_padding) ... ok
+test_gradient_and_microbatch (test_credit.TestLoss.test_gradient_and_microbatch) ... ok
+test_pair_bootstrap (test_paired.TestPaired.test_pair_bootstrap) ... ok
+test_external_literals (test_research.TestFormal.test_external_literals) ... ok
+test_matched_resampling (test_research.TestFormal.test_matched_resampling) ... ok
+test_numeric_masks_only_fallback (test_research.TestFormal.test_numeric_masks_only_fallback) ... ok
+test_prompt_independent_of_truth (test_research.TestFormal.test_prompt_independent_of_truth) ... ok
+test_sensitivity_by_pair (test_research.TestFormal.test_sensitivity_by_pair) ... ok
+test_strata (test_research.TestFormal.test_strata) ... ok
+test_supervised_direction (test_research.TestFormal.test_supervised_direction) ... ok
+test_metrics (test_task.TestTrace.test_metrics) ... ok
+test_oracle (test_task.TestTrace.test_oracle) ... ok
+test_parser (test_task.TestTrace.test_parser) ... ok
+test_rewards (test_task.TestTrace.test_rewards) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.408s
+
+OK

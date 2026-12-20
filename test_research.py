@@ -8,10 +8,21 @@ from endpoints import literal_score, names, read, ROOT
 from experiment import messages
 from extra import numeric_advantages
 from research import boot, comparison
+from strata import signs, info
 from test_credit import fixture, GOLD
 
 
 class TestFormal(unittest.TestCase):
+    def test_sensitivity_by_pair(self):
+        self.assertEqual(signs([3, 3, 3, 0, 0]), .25)
+        self.assertEqual(signs([1,-1]), 1.)
+        self.assertEqual(signs([0]*10), 1.)
+
+    def test_strata(self):
+        for cutoff, expected in [(1,'min'),(2,'middle'),(8,'max')]:
+            row = dict(code=f'for x in [8, 2, 1, 7]:\n    if x < {cutoff}:')
+            self.assertEqual(info(row), (expected,4))
+
     def test_prompt_independent_of_truth(self):
         src = {'code':'print(1)'}
         self.assertEqual(messages(src,'plain'),messages(dict(src,trace=[42],pair='secret'),'plain'))

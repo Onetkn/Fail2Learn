@@ -1,6 +1,33 @@
 # Fail2Learn
 
-给模型一段循环程序，要求它只返回每次打印的整数。每道题采样四条回答。当四条回答的末值都错时，中间步骤的对错能否提供有效的梯度？主对比为同等采样预算下 E4 与 E1 的常规测试成对准确率差。当前实测见 [STATUS.md](STATUS.md)。
+给模型一段循环程序，要求它只返回每次打印的整数。每道题采样四条回答。当四条回答的末值都错时，中间步骤的对错能否提供有效的梯度？
+
+**正式实验已完成。** 三个种子上，按首错屏蔽的逐步奖励 E4 将常规成对末值准确率从 E1 的 1.69% 提高到 4.30%。80% 的净增量集中在阈值为最小值的题目。当前证据不足以把收益归因于首错屏蔽本身。
+
+| 入口 | 内容 |
+|---|---|
+| [研究报告](REPORT.md) · [逐题查看](results/final/explorer.html) | 主要结论、配对区间、机制对照、失败样例与适用范围 |
+| [实验方法](METHODS.md) · [固定协议](formal/protocol.json) | 设计、实现、统计和复核方法 |
+| [运行与费用记录](STATUS.md) · [讲稿](INTERVIEW.md) | 算力、备份与 90 秒项目说明 |
+| [常规及长循环](results/final/summary.csv) · [对比](results/final/comparisons.csv) · [公开题](results/final/external.csv) | 逐组结果及配对差异 |
+| [原始记录](formal/records.zip) · [校验清单](formal/manifest.sha256) | 训练采样、目标、评测回答与配置，权重单独保留 |
+
+## 不使用 GPU 复算正式实验
+
+在项目目录运行以下命令。分析环境使用 Python 3.14.2、PyTorch 2.9.1+cpu 和 NumPy 2.3.5。在本机 PowerShell 中，建议用 `& "$HOME\anaconda3\envs\torch\python.exe"` 代替下方的 `python`。原始记录约 133 MB，恢复命令会保留已有且哈希相同的文件，遇到不一致的文件停止。浏览器直接打开 `results/final/explorer.html` 即可离线查看。
+
+```bash
+python bundle.py restore
+python -m unittest -v
+python research.py all
+python mechanism.py
+python strata.py
+python costs.py
+python render_results.py
+python plot_results.py
+```
+
+在包含 13 份正式适配器的原始工作区还可执行 `python bundle.py verify`。只含记录的副本使用 `python bundle.py verify --records-only`。归档里附带的模型配置不含模型权重。重新训练请使用干净的输出目录，具体步骤见 [实验方法](METHODS.md)。
 
 ## 运行环境
 
@@ -40,7 +67,7 @@ python -u experiment.py dev --adapter runs/smoke-new/adapter --out runs/reload-n
 python -u experiment.py first_error --steps 10 --out runs/timing-new
 ```
 
-每次运行需新输出目录，避免覆盖。单元测试只需要 PyTorch。Windows 本机使用 `& "$HOME\anaconda3\envs\torch\python.exe" -m unittest -v`。在 H800 上，`verify_gpu.py` 用真实分词器、随机初始化的小型 Qwen 和固定样例检查两步更新及独立重载。该检查不计入模型效果。`audit.py` 在已有本轮 11 份日志的目录执行，重算采样统计和训练优势，并校验本地存在的适配器，再生成 [summary.csv](results/summary.csv)。
+每次运行需新输出目录，避免覆盖。单元测试使用 PyTorch 和 NumPy。在 H800 上，`verify_gpu.py` 用真实分词器、随机初始化的小型 Qwen 和固定样例检查两步更新及独立重载。该检查不计入模型效果。`audit.py` 只针对启动阶段的 11 份日志，重算采样统计和训练优势，并校验本地存在的适配器，再生成 [开发汇总](results/summary.csv)。开发阶段记录见 [PILOT.md](PILOT.md)。
 
 首次采样 `pilot-01` 使用原型提示，对应 `--prompt-style original`。其余运行默认 `--prompt-style plain`，统一要求只输出整数列表，禁用反引号。两个版本的程序、真值、评分、生成参数相同。新版本只从程序文本构建输入。所有正式对比须使用同一提示。
 
@@ -61,10 +88,11 @@ python -u experiment.py first_error --steps 10 --out runs/timing-new
 | E3 `step` | 对每列正确性独立标准化，数字 Token 继承该步优势 |
 | E4 `first_error` | 只保留首次出错及更早的位置，按保留的样本逐列标准化 |
 | E5 `step_shuffle` | 用独立随机源打乱 E4 每列有效位置内的优势 |
+| 数字版 E2 `trace_numeric` | 限制 E2 的回退标量只作用于数字 Token，入口为 `extra.py` |
 
 其他组共享 E1 的末值奖励与广播规则。标准化在有效集合上用 float32 总体标准差加 1e-8，零方差和单样本返回零。每题张量为 [G,T]，题间允许不同 T。负号、多位数字的每个相交 Token 都复制该步优势。纯格式和特殊符号在逐步分支权重为零。全错组最后一列必然没有相对信号，所有回答在同一步首次出错时 E4 也没有信号。
 
-先按组和抽样编号绑定优势，然后打乱并切为微批。微批内按真实动作补齐至 [B,L]，默认 B=4。最后一个 prompt 位置预测第一个动作。损失为每条回答的负裁剪目标之和除以真实动作数，再对整批 32 条取平均。裁剪区间 [0.8,1.2]。每批采样后只更新一次，旧 logp 取当前 logp 的 detach 副本，因此 ratio 等于 1 是设计结果，不能单独证明模型更新。检查梯度和参数差值。E1/E2 与逐步方法在格式 Token 权重和梯度尺度上也有差异。
+先按组和抽样编号绑定优势，然后打乱并切为微批。微批内按真实动作补齐至 [B,L]，开发默认 B=4，正式 RL 统一 B=32。最后一个 prompt 位置预测第一个动作。损失为每条回答的负裁剪目标之和除以真实动作数，再对整批 32 条取平均。裁剪区间 [0.8,1.2]。每批采样后只更新一次，旧 logp 取当前 logp 的 detach 副本，因此 ratio 等于 1 是设计结果，不能单独证明模型更新。检查梯度和参数差值。E1/E2 与逐步方法在格式 Token 权重和梯度尺度上也有差异。
 
 ## 冻结后的独立评测
 
@@ -76,7 +104,7 @@ python -u experiment.py eval --split test --adapter runs/e4/adapter --out runs/e
 python paired.py runs/e1-test runs/e4-test
 ```
 
-长循环将 `--split test` 改为 `--split long` 并另设目录。配对比较输出第二组减第一组的百分点差，按程序对做 2,000 次 bootstrap。区间只反映题目波动。开发集恢复率衡量可分配信号，不能代替上述主指标。
+长循环将 `--split test` 改为 `--split long` 并另设目录。此处的快速比较脚本输出第二组减第一组的百分点差，按程序对做 2,000 次 bootstrap。正式评测统一使用 `endpoints.py`，主分析用 `research.py` 做 10,000 次配对重采样。区间只反映题目波动。开发集恢复率衡量可分配信号，不能代替上述主指标。
 
 ## 原型
 

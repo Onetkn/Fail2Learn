@@ -60,6 +60,11 @@ def train_report(name, protocol, dataset):
     assert args['prompt_style']=='plain' and args['dataset_hash']==digest(dataset)
     assert (args['prompts'],args['steps'],args['micro'],args['lr']) == (8,120,32,5e-6)
     assert args['dtype']=='bfloat16' and args['attention']=='sdpa'
+    dependencies = ['task.py','alignment.py','trainer.py','credit.py','diagnose.py','experiment.py']
+    if arm in ('trace_numeric','sft'):
+        dependencies.append('extra.py')
+    for dep in dependencies:
+        assert sha(Path(dep)) == args['code_hashes'][dep], (name,dep)
     assert len(steps)==report['steps']==120
     assert [r['step'] for r in steps]==list(range(1,121))
     assert all(np.isfinite(s['grad_norm']) and np.isfinite(s['loss']) for s in steps)
@@ -157,6 +162,12 @@ def checkpoint_check(meta, name, protocol):
         assert meta['adapter_sha256'] is None
 
 
+def check_source(suite):
+    env = read(ROOT/suite/'environment.json')
+    assert env['protocol_sha']==sha(ROOT/'protocol.json')
+    assert env['source_sha']==sha(Path('endpoints.py'))
+
+
 def read_manifest():
     lines = (ROOT/'manifest.sha256').read_text(encoding='utf-8').splitlines()
     return {path:h for h,path in (line.split('  ',1) for line in lines)}
@@ -207,6 +218,7 @@ def comparison(label, split, a, b, metrics=M):
 
 
 def endpoints(protocol):
+    check_source('synthetic')
     data = make_data()
     totals, detail, effects, timing = [],[],[],[]
     for split in ('test','long'):
@@ -244,6 +256,7 @@ def endpoints(protocol):
 
 
 def crux(protocol):
+    check_source('crux')
     data, template = reference(protocol)
     totals, effects, values, fingerprints = [],[],{},set()
     for name in protocol['crux']['models']:

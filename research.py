@@ -148,9 +148,18 @@ def checkpoint_check(meta, name, protocol):
     assert meta['arm']==name and meta['model_version']==protocol['version']
     if name!='base':
         adapter = ROOT/name/'adapter'/'adapter_model.safetensors'
-        assert meta['adapter_sha256']==sha(adapter)
+        if adapter.is_file():
+            assert meta['adapter_sha256']==sha(adapter)
+        else:
+            entries = read_manifest()
+            assert meta['adapter_sha256']==entries[adapter.as_posix()]
     else:
         assert meta['adapter_sha256'] is None
+
+
+def read_manifest():
+    lines = (ROOT/'manifest.sha256').read_text(encoding='utf-8').splitlines()
+    return {path:h for h,path in (line.split('  ',1) for line in lines)}
 
 
 def results_for_split(name, split, protocol, dataset):

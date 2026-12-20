@@ -1,98 +1,80 @@
-# TraceGRPO | 全错组里的执行轨迹有用吗？
+# Fail2Learn
 
-这是一个面向实习面试的独立小实验，借鉴 ExecVerify 的思路。范围限于合成 Python 循环的执行预测，未复现原论文的两阶段训练，不能据此声称代码生成能力、通用推理能力或多轮 Agent 能力提升。
+给模型一段循环程序，要求它只返回每次打印的整数。每道题采样四条回答。当四条回答的末值都错时，中间步骤的对错能否提供有效的梯度？主对比为同等采样预算下 E4 与 E1 的常规测试成对准确率差。当前实测见 [STATUS.md](STATUS.md)。
 
-**验证状态**  数据和奖励模块通过标准库测试。未在 GPU 上验证依赖组合、显存、训练或模型效果。请先跑 pilot 和 2 步联调。所有步数、阈值和配置均为起点。
+## 运行环境
 
-## 今天先做什么
+本轮在 AutoDL 单张 H800 PCIe 上使用 Python 3.12.3、PyTorch 2.8.0+cu128 和 BF16。环境清单见 [results/environment.txt](results/environment.txt)。新路径使用 Transformers + PEFT，原型的 TRL 路径单独保留。
 
-在有 BF16 支持的 Linux 单机上进入解压后的目录。用干净的 Python 3.11 环境，先准备与驱动匹配的 CUDA 版 PyTorch 2.6 或以上，再执行以下命令。每个进程只看一张 GPU。输出目录必须是新目录，保留旧结果。
+已有实例每次登录后先执行以下命令。
+
+```bash
+cd /root/autodl-tmp/Fail2Learn
+source .venv/bin/activate
+export CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export MODEL="$PWD/Qwen2.5-Coder-7B-Instruct"
+```
+
+换新机器时先准备支持 BF16 的 CUDA 版 PyTorch。在项目目录执行以下命令，通过 ModelScope 下载约 15.24 GB 的 Qwen 官方权重和配置。脚本会验证每个文件与本次清单中的 SHA-256 一致，已有快照可省去 `--fetch`。若上游 master 发生变化，校验会失败，此时应对照清单找回各文件原版本。
+
+```bash
+python -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install -r requirements-core.txt
+python -m pip check
+export CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export MODEL="$PWD/Qwen2.5-Coder-7B-Instruct"
+python snapshot.py --fetch
+```
+
+## 验证与开发
 
 ```bash
 python -m unittest -v
-python task.py
-python -m pip install -r requirements.txt
-python -m pip check
-python -m pip freeze > environment.txt
-export MODEL=Qwen/Qwen2.5-Coder-7B-Instruct
-CUDA_VISIBLE_DEVICES=0 python run.py pilot --model "$MODEL" --out runs/pilot
-cat runs/pilot/dev.json
+python verify_gpu.py
+python -u experiment.py pilot --out runs/pilot-new
+python diagnose.py runs/pilot-new/dev.jsonl
+python -u experiment.py first_error --steps 2 --out runs/smoke-new
+python -u experiment.py dev --adapter runs/smoke-new/adapter --out runs/reload-new
+python -u experiment.py first_error --steps 10 --out runs/timing-new
 ```
 
-可将 MODEL 改成同一份本地模型目录。先读 dev.jsonl 的原始回答。pilot 在 64 道独立开发题上各采样 4 次，两种奖励用同一批回答离线重算。pilot 不代表训练后效果。
+每次运行需新输出目录，避免覆盖。单元测试只需要 PyTorch。Windows 本机使用 `& "$HOME\anaconda3\envs\torch\python.exe" -m unittest -v`。在 H800 上，`verify_gpu.py` 用真实分词器、随机初始化的小型 Qwen 和固定样例检查两步更新及独立重载。该检查不计入模型效果。
 
-- valid 是格式正确率。若低于约 80%，先看是否有代码围栏、解释文字或截断，再改统一提示词并重做 pilot。不要只对某组放宽规则。
-- all_wrong 是末值全错的组数，包含无效格式。recovered 是其中按中间状态评分后组内分数有差异的组数。recovered_all_valid 进一步要求四条格式全对。对比后二者，判断格式因素。
-- recovered / groups 是本批新增可区分组的比例，等于 active_fallback 减 active_binary。recovered / all_wrong 是全错组中可区分的比例。分母为零时报告 N/A。
-- 若只有零到两组恢复，先扩大开发集复核。若几乎全对，增加训练和开发的循环长度或试 1.5B，长循环测试需保持更长。若全错且中间分也相同，检查格式，缩短任务。固定方案后再看测试集。切换模型时重新启动全部对照。
-- 若有信号，开始训练联调。检查 groups.jsonl、history.json、梯度范数和 adapter 文件。联调耗时含预热，请再用 10 步估计正式预算。显存不足时先把 --prompts 8 调成 4，各组保持一致，评测单独调 --batch。
+- `pilot` 对开发集 64 题各采样 4 次并在同一批回答上重算全部模式。`dev` 对同一开发集贪心解码。训练仅从 2,048 道训练题取样。
+- `args.json` 记录代码摘要、模型指纹、配置、输入数据摘要、初始化和运行耗时、显存峰值。模型指纹由元数据与权重文件大小计算，完整权重真实性另用 `snapshot.py` 核对。
+- `dev.jsonl` 和 `rollouts.jsonl` 记录原始 ID、解码文本、截断、严格解析结果和字符区间。采样遇第一个 EOS 就停止，EOS 属于动作，padding 不属于动作。未见 EOS 视为截断。比较符和题目在程序中可见，标签和采样分组信息不会拼进 prompt。
+- `diagnose.py` 也支持原型的连续四条一组的开发日志。缺失采样 ID 时只计算对齐前的信号，Token 指标为 null。首次错误从 1 开始，`token_steps` 数字从 0 开始，纯格式与 EOS 记 −1。
+- `steps.jsonl` 记录梯度、非零位置、累计生成量、耗时、有效率与恢复率。恢复率分子为实际至少有一个非零 Token 优势的全错组，分母为所有全错组。无全错组时为 null。
+
+## 同步单次更新
+
+数据种子 20261220，训练种子默认 42。每步抽取 P=8 题，每题 G=4 条，每条最多 64 个新 Token。温度 1、top-p 1、top-k 0，无重复惩罚。LoRA 作用于 q/k/v/o 投影，r=16、alpha=32、dropout=0。AdamW 固定学习率 5e-6，权重衰减 0，梯度范数上限 1，无参考模型 KL。
+
+| 模式 | 全错且整组合法、未截断、能精确对齐时的动作 |
+|---|---|
+| E1 `binary` | 末值正确性组内标准化，整组为零 |
+| E2 `trace_scalar` | 末值以外各步正确率组内标准化，广播至每个动作 |
+| E3 `step` | 对每列正确性独立标准化，数字 Token 继承该步优势 |
+| E4 `first_error` | 只保留首次出错及更早的位置，按保留的样本逐列标准化 |
+| E5 `step_shuffle` | 用独立随机源打乱 E4 每列有效位置内的优势 |
+
+其他组共享 E1 的末值奖励与广播规则。标准化在有效集合上用 float32 总体标准差加 1e-8，零方差和单样本返回零。每题张量为 [G,T]，题间允许不同 T。负号、多位数字的每个相交 Token 都复制该步优势。纯格式和特殊符号在逐步分支权重为零。全错组最后一列必然没有相对信号，所有回答在同一步首次出错时 E4 也没有信号。
+
+先按组和抽样编号绑定优势，然后打乱并切为微批。微批内按真实动作补齐至 [B,L]，默认 B=4。最后一个 prompt 位置预测第一个动作。损失为每条回答的负裁剪目标之和除以真实动作数，再对整批 32 条取平均。裁剪区间 [0.8,1.2]。每批采样后只更新一次，旧 logp 取当前 logp 的 detach 副本，因此 ratio 等于 1 是设计结果，不能单独证明模型更新。检查梯度和参数差值。E1/E2 与逐步方法在格式 Token 权重和梯度尺度上也有差异。
+
+## 冻结后的独立评测
+
+配置冻结后，才对常规的 256 对题和长循环的 128 对题分别执行以下命令。每对仅比较符不同，两个版本均合法且末值正确才计该对成功。省略 `--adapter` 即为 E0。以下是命令示例，须替换为实际训练目录。
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 python run.py fallback --model "$MODEL" --steps 2 --out runs/smoke
-CUDA_VISIBLE_DEVICES=0 python run.py pilot --model "$MODEL" --adapter runs/smoke/adapter --out runs/smoke-dev
+python -u experiment.py eval --split test --adapter runs/e1/adapter --out runs/e1-test
+python -u experiment.py eval --split test --adapter runs/e4/adapter --out runs/e4-test
+python paired.py runs/e1-test runs/e4-test
 ```
 
-## 实验设计
+长循环将 `--split test` 改为 `--split long` 并另设目录。配对比较输出第二组减第一组的百分点差，按程序对做 2,000 次 bootstrap。区间只反映题目波动。开发集恢复率衡量可分配信号，不能代替上述主指标。
 
-每道题要求输出所有 print 值组成的 JSON 整数数组。格式非法整条记零。F 是末值正确与否，P 是除末值外各位置正确率。P 不包含最后一个位置。每个回答最终得到一个序列奖励，各 token 共享序列优势。标准答案来自模板的独立状态更新函数，单元测试用实际 Python 输出逐条校验。模型只返回文本，绝不执行其输出。
+## 原型
 
-| 参数 | 每组 4 条回答的奖励 | 用途 |
-|---|---|---|
-| binary | F | 结果奖励基线 |
-| fallback | 若全组 F 均为 0 则用 P，否则用 F | 只改变全错组 |
-| shuffle | 将 fallback 全错组的 P 在组内随机重排 | 在同一批样本上保留分布，破坏分数与回答的对应关系 |
-| dense | 所有组均用 0.75 F + 0.25 P | 可选，检验始终混合的效果 |
-
-shuffle 可能保留部分原配对，也会改变格式奖励。不同训练运行的采样会逐渐分化，不能说跨运行的非零组率完全一样。可优先追加随机种子验证。若未做 dense 对照，不能主张门控优于普通稠密奖励。
-
-训练集 2,048 题，开发集 64 题。常规测试 256 对，每题 3–5 轮循环，长循环测试 128 对，每题 7–8 轮循环。单对仅把 < 改为 <=，阈值必出现一次且在最后一次循环之前。每对的末值必变。按程序参数去重，测试与训练共享模板。常规测试是成对合成诊断，不代表自然代码分布。长循环测试只检验长度外推。
-
-## 第二天跑对照
-
-每组均从同一初始权重开始。默认每卡 8 道题 × 4 次采样 × 120 步，共 3,840 条生成。短回答上限 64 token。LoRA 秩 16，仅注意力投影。TRL 使用 grpo 损失、组内标准化、beta 为 0，每批采样更新一次。下列第三张卡可延后顺序跑。只有两卡时先跑前两组，待其结束再跑 shuffle。arm.sh 自动完成最终评测，正式实验前锁定配置与测试协议。
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python run.py eval --model "$MODEL" --out runs/base
-bash arm.sh 0 binary 42 120 &
-a=$!
-bash arm.sh 1 fallback 42 120 &
-b=$!
-wait "$a"
-wait "$b"
-bash arm.sh 0 shuffle 42 120
-# 可选
-# bash arm.sh 1 dense 42 120
-```
-
-每个目录记录参数、模型版本（本地路径可能为空）、训练日志或原始评测结果。额外记录 GPU 型号、生成长度、总耗时与峰值显存。相同步数和采样条数不保证 token 或墙钟时间相同。若重跑其他种子，统一更改 arm.sh 的第三个位置参数。
-
-## 第三天判读
-
-```bash
-python compare.py runs/binary-s42-n120-eval runs/fallback-s42-n120-eval
-python compare.py runs/shuffle-s42-n120-eval runs/fallback-s42-n120-eval
-```
-
-输出为后者减前者，单位是百分点。以程序对为单位进行配对 bootstrap，区间反映题目抽样波动，未涵盖训练随机性。锁定主指标为常规测试 pair_acc，要求同一对的两题末值都正确。另报 greedy 末值准确率 final、全轨迹正确率 exact、格式正确率 valid、长循环成绩。这里没有估算采样 pass@k。不要比较两组训练 reward 的绝对值来判断效果。
-
-| 模型 | 有差异的组占比 | 格式 | 末值 | 两题均对 | 全轨迹 | 长循环两题均对 | 时间 |
-|---|---|---|---|---|---|---|---|
-| 初始模型 | — | | | | | | |
-| binary | | | | | | | |
-| fallback | | | | | | | |
-| shuffle | | | | | | | |
-
-若新增可区分组但测试没有改善，报告这种分离现象。检查正确前缀连着错误末值被整体强化、格式变化和长度变化。若 fallback 仅超过 shuffle，仍需对比 binary 才能谈净收益。若结果接近，优先换种子和扩充独立测试，保留所有尝试记录。
-
-## 面试前自己完成的三个检查
-
-1. 手算 task.py 最后那组四个奖励的相对优势。为何把全错组中所有 P 乘 0.1 并不能可靠地把梯度缩至十分之一？组内标准差也会跟着缩小，除数中的小常数除外。
-2. 解释为何错误末值也可能收到正向更新。看 run.py 中 group_rewards，指出哪个步骤根本没有把优势按位置切开。下一步可做按已验证前缀划分损失的消融，需单独实现。
-3. 解释为何只有一次更新时 clipping 常常不活跃。采样策略和更新前策略一致时比值近 1，仍可通过当前 log-prob 求梯度。这里没有单独的 reference KL 惩罚。不要声称验证了多轮更新或训推分离优化。
-
-## 阅读入口
-
-- [ExecVerify 论文](https://arxiv.org/abs/2603.11226) 与 [代码](https://github.com/tlx000000001/ExecVerify)，优先看执行监督和训练阶段。
-- [Advantage Collapse in GRPO](https://arxiv.org/abs/2605.21125)，比较同质奖励问题与虚拟样本方案。
-- [Spurious Rewards](https://arxiv.org/abs/2506.10947)，思考随机奖励对照。
-- [TRL 0.25 GRPO Trainer](https://huggingface.co/docs/trl/v0.25.0/grpo_trainer) 与 [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct)。
+初始版本见 git 提交 `14d47eb` 和 [原文档](README-prototype.md)。`task.py`、`test_task.py`、`run.py`、`compare.py` 保留原接口。`requirements.txt` 属于旧 TRL 路径。旧 fallback 允许部分无效回答参与，旧 shuffle 打乱序列分数。新 `arm.sh` 只训练，例如 `bash arm.sh 0 first_error 42 2`。模型回答只当 JSON 数据处理。

@@ -1,0 +1,25 @@
+{
+  "frozen_before_held_out_evaluation": true,
+  "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "version": "e889a6452db9108e012d3d63b86c516765454cf0f1d427c198c4f1c0e6f03ccc",
+  "prompt_style": "plain",
+  "data_seed": 20261220,
+  "train": {
+    "steps": 120, "prompts": 8, "draws": 4, "micro": 32,
+    "precision": "bf16", "lr": 0.000005, "clip_grad": 1.0,
+    "lora": {"rank":16,"alpha":32,"dropout":0,"targets":["q_proj","k_proj","v_proj","o_proj"]},
+    "generation": {"temperature":1.0,"top_k":0,"top_p":1.0,"repetition_penalty":1,"max_new_tokens":64},
+    "seeds": {
+      "42":["binary","first_error","trace_scalar","step","step_shuffle","trace_numeric","sft"],
+      "43":["binary","first_error","trace_scalar"],
+      "44":["binary","first_error","trace_scalar"]
+    },
+    "sft": "One ground-truth trace per training prompt. Same 960 prompts and 120 updates, no online draws.",
+    "trace_numeric": "E2 with its fallback scalar restricted to integer-token positions. E1 unchanged outside fallback."
+  },
+  "eval": {"datasets":["test","long"], "prompts":96,"max_new_tokens":64,"greedy":true,"model_selection":"final step only"},
+  "primary": "paired test pair_acc first_error minus binary, mean over three matched seeds",
+  "secondary": "trace_scalar three seeds, mechanism and SFT contrasts at seed 42, long extrapolation, per-prompt final and exact accuracy and format",
+  "bootstrap": "10000 paired resamples, RNG 2026, average seed differences within pair before resampling, percentile 95%, conditional on checkpoints",
+  "crux": {"source":"facebookresearch/cruxeval","commit":"190faf16d175b5847b0af05d937872b1fb395942","sha256":"8368b81047dc5014e4caf5a2f97604eff7644e0ecd7415e3ceeb184bbc2e0c96","n":800,"models":["base","binary-42","first_error-42","trace_scalar-42","sft-42"],"protocol":"direct output, raw prompt, greedy, literal-only equality proxy", "max_new_tokens":128}
+}

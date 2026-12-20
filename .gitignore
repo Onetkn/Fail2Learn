@@ -7,3 +7,9 @@ cache/
 Qwen*/
 *.safetensors
 .env
+formal/*-4[234]/
+formal/synthetic/
+formal/crux/
+formal/reference/repo.zip
+formal/reference/cruxeval-main/
+formal/.transfer/

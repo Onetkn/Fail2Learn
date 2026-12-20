@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fail2Learn · 逐题复核</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#faf9f5,#101a20);--ink:light-dark(#172c32,#e2ece9);--mid:light-dark(#52636a,#acbfbd);--edge:color-mix(in srgb,var(--ink) 15%,transparent);--good:light-dark(#006453,#6dd8bd);--bad:light-dark(#a23820,#ff9f86);--tone:color-mix(in srgb,var(--good) 7%,transparent);--ink2:light-dark(#475686,#a5b6e9)}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1080px;padding:clamp(14px,4vw,44px);font:15px/1.58 system-ui,"Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+header,.tools,.line,.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header{border-bottom:2px solid var(--ink);padding-bottom:15px}h1{font-size:clamp(23px,4vw,34px);letter-spacing:-.7px;margin:8px 0 0;line-height:1.2}h2{font-size:19px;margin:0}
+small,.sub{color:var(--mid);font-size:13px}.brand{font-size:12px;color:var(--good);font-weight:700;letter-spacing:2px}
+select,button{background:var(--paper);color:var(--ink);padding:7px 11px;border:1px solid var(--edge);border-radius:6px;font:inherit;min-height:40px;max-width:100%}
+button:hover:not(:disabled),select:hover{border-color:var(--good)}button:disabled{opacity:.4}
+section{padding:24px 0;border-bottom:1px solid var(--edge)}.tools{justify-content:flex-start;margin:16px 0}
+#effects{background:var(--tone);border-radius:10px;padding:18px;margin:16px 0}
+.row{display:grid;grid-template-columns:72px 1fr minmax(68px,auto);gap:12px;align-items:center;padding:6px 0}
+.track{height:9px;background:var(--edge);border-radius:1px}.fill{height:100%;background:var(--ink2)}
+.row:last-child .fill{background:var(--good)}.row:first-child .fill{background:var(--mid)}
+.row strong{text-align:right;font-size:17px}.good{color:var(--good)}.bad{color:var(--bad)}.strong{font-size:24px}
+#counts{margin:10px 0;color:var(--mid)}
+pre{padding:16px 20px;line-height:1.55;background:var(--tone);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.match>div{min-width:0}.trace{padding:11px 0;border-top:1px solid var(--edge)}code{font:15px/1.65 Consolas,monospace;white-space:normal;overflow-wrap:anywhere}
+mark{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:bold}
+.tag{color:var(--ink2);font-family:monospace;font-size:16px}.nav{justify-content:flex-start}
+footer{padding:16px 0;color:var(--mid);font-size:13px}
+@media(max-width:620px){.match{grid-template-columns:1fr}.row{gap:6px;grid-template-columns:62px 1fr 64px}.row strong{font-size:15px}.strong{font-size:20px}label,button,select{font-size:16px}pre{font-size:13px;padding:12px}}
+</style></head>
+<body>
+<header><div><span class="brand">FAIL2LEARN / QWEN 7B</span><h1>末值全错时，逐步奖励有用吗？</h1></div>
+<select id="split" aria-label="数据划分"><option value="test">常规循环 · 256 对</option><option value="long">长循环 · 128 对</option></select></header>
+<section>
+<div class="line"><h2>同一程序的两个比较条件</h2><select id="metric" aria-label="衡量指标"><option value="pair_acc">成对末值准确率</option><option value="final">单题末值准确率</option><option value="exact">完整轨迹正确率</option><option value="first">第一步正确率</option></select></div>
+<div id="effects" aria-live="polite"></div>
+<div class="line"><strong id="sample"></strong><small>条形长度按 0–100% 显示</small></div>
+<div id="bars"></div>
+<div class="sub" id="definition"></div>
+</section>
+<section>
+<div class="line"><h2>逐题查看首次错误</h2>
+<label>训练种子 <select id="seed"><option>42</option><option>43</option><option>44</option></select></label></div>
+<div class="tools"><select id="filter" aria-label="成对结果"><option value="all">所有程序对</option><option value="win">仅 E4 成对答对</option><option value="loss">仅 E1 成对答对</option><option value="both">两者都成对答对</option><option value="none">两者均未成对答对</option></select><span class="sub">筛选只影响下方逐题视图</span></div>
+<div id="counts"></div>
+<div class="nav"><button id="prev">上一对</button><select id="pair" aria-label="程序对"></select><button id="next">下一对</button></div>
+<div id="detail" aria-live="polite"></div>
+</section>
+<footer>每个程序对只改动 &lt; 与 &lt;=。突出显示首个错误数字。成对判分要求两个版本输出合法且末值均正确。置信区间按题对重采样 10,000 次，反映固定模型下的题目波动。</footer>
+<script>
+const D=/*DATA*/;
+const get=id=>document.getElementById(id);
+const methods=['binary','trace_scalar','first_error'],labels=['E1 二值','E2 标量','E4 首错'];
+const seeds=[42,43,44];
+const last=(v,g)=>!!v&&v.at(-1)===g.at(-1);
+function score(p,m,s,k){
+ const v=p.pred[m+'-'+s],t=p.gold;
+ if(k==='pair_acc')return +(last(v[0],t[0])&&last(v[1],t[1]));
+ return v.reduce((acc,x,i)=>acc+Number(!!x&&(k==='final'?last(x,t[i]):k==='first'?x[0]===t[i][0]:x.every((n,j)=>n===t[i][j]))),0)/2
+}
+const sign=n=>(n>0?'+':'')+Number(n).toFixed(2);
+function overview(){
+ const split=get('split').value,pairs=D.examples[split],k=get('metric').value;
+ const r=D.effects.find(x=>x.split===split&&x.metric===k);
+ get('effects').innerHTML='<div class="line"><div>三种子平均 · E4 减 E1<br><strong class="strong">'+sign(r.delta_pp)+' 个百分点</strong></div><div>配对 95% 置信区间<br><strong>['+sign(r.lo_pp)+', '+sign(r.hi_pp)+'] 个百分点</strong></div></div>';
+ get('sample').textContent='种子 '+get('seed').value+' · '+pairs.length+' 对程序';
+ get('bars').innerHTML=methods.map((m,i)=>{
+  let v=100*pairs.reduce((a,p)=>a+score(p,m,get('seed').value,k),0)/pairs.length;
+  return '<div class="row"><span>'+labels[i]+'</span><div class="track"><div class="fill" style="width:'+v+'%"></div></div><strong>'+v.toFixed(2)+'%</strong></div>'
+ }).join('');
+ get('definition').textContent=({pair_acc:'每对两个版本须同时答对末值。',final:'每个版本单独检查最后一次打印的数字。',exact:'要求整条数组与标准轨迹完全一致。',first:'只检查第一次打印的数字，格式不合法仍计错。'})[k]
+}
+let current=[];
+function update(){
+ overview();
+ const s=get('seed').value,f=get('filter').value;
+ const data=D.examples[get('split').value];
+ const kind=p=>score(p,'binary',s,'pair_acc')?(score(p,'first_error',s,'pair_acc')?'both':'loss'):(score(p,'first_error',s,'pair_acc')?'win':'none');
+ current=data.filter(p=>f==='all'||f===kind(p));
+ get('counts').textContent='E4 独赢 '+data.filter(p=>kind(p)==='win').length+' 对  ·  E1 独赢 '+data.filter(p=>kind(p)==='loss').length+' 对  ·  当前显示 '+current.length+' 对';
+ get('pair').replaceChildren(...current.map((p,i)=>new Option(p.pair,i)));
+ get('pair').disabled=!current.length;detail()
+}
+function detail(){
+ const i=get('pair').selectedIndex,p=current[i],s=get('seed').value,box=get('detail');
+ get('prev').disabled=i<1;get('next').disabled=i<0||i===current.length-1;
+ if(!p){box.textContent='此条件下没有程序对。';return}
+ const pre=document.createElement('pre');pre.textContent=p.code.replace(' < ',' [< 或 <=] ');
+ const match=document.createElement('div');match.className='match';
+ for(let j=0;j<2;j++){
+  const col=document.createElement('div'),g=p.gold[j];
+  col.innerHTML='<div class="line"><span class="tag">'+(j?'&lt;=':'&lt;')+'</span><span>真值 <code>['+g.join(', ')+']</code></span></div>';
+  for(let k=0;k<3;k++){
+   const v=p.pred[methods[k]+'-'+s][j],first=v?v.findIndex((x,t)=>x!==g[t]):-1;
+   const status=!v?'格式错误':first<0?'全对':last(v,g)?'仅末值判对':'末值错误';
+   const trace=v?'['+v.map((x,t)=>t===first?'<mark>'+x+'</mark>':String(x)).join(', ')+']':'无合法数组';
+   col.innerHTML+='<div class="trace"><div class="line"><b>'+labels[k]+'</b><span class="'+(last(v,g)?'good':'bad')+'">'+status+'</span></div><code>'+trace+'</code></div>'
+  }
+  match.append(col)
+ }
+ box.replaceChildren(pre,match)
+}
+for(const id of ['split','seed','filter'])get(id).onchange=update;
+get('metric').onchange=overview;get('pair').onchange=detail;
+get('prev').onclick=()=>{get('pair').selectedIndex--;detail()};
+get('next').onclick=()=>{get('pair').selectedIndex++;detail()};
+update()
+</script></body></html>

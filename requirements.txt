@@ -1,0 +1,6 @@
+# Install a CUDA-compatible PyTorch (>=2.6) in a fresh Python 3.11 environment first.
+transformers==4.57.3
+trl==0.25.0
+peft==0.18.0
+accelerate==1.12.0
+datasets==4.4.1

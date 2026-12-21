@@ -22,7 +22,10 @@ def inspect_job(name):
     if name=='S0-42':
         assert weight==PLAN['old']['sft-42']
         return dict(model=name,source='prior',sha256=weight),[],None
-    assert args['model_version']==PLAN['model'] and args['script']==sha(ROOT/'train.py')
+    initial=args['script']!=sha(ROOT/'train.py')
+    if initial:assert seed==42 or (seed==43 and a in ('S0','S1'))
+    locked=read(ROOT/('lock_initial.json' if initial else 'lock.json'))
+    assert args['model_version']==PLAN['model'] and args['script']==locked['code']['stage2/train.py']
     assert (a,seed)==(args['arm'],args['seed'])
     batch=args['prompts']
     count=args['steps']
@@ -60,7 +63,12 @@ def inspect_job(name):
     if is_sft:
         assert all(r['exact'] and all(v==1 for v in r['token_adv']) for r in records)
     else:
-        assert stats[0]['max_param_delta']>0
+        assert (stats[0]['max_param_delta']>0)==(stats[0]['grad_norm']>0)
+        if stats[0]['grad_norm']==0:
+            assert not any(any(r['token_adv']) for r in records[:32])
+        if name=='R1-43':
+            failed=ROOT/'compute/failed-R1-43/draws.jsonl'
+            if failed.exists():assert list(lines(failed))==records[:32]
         for g in grouped(records):
             c=advantage(g,a,seed)
             for j,r in enumerate(g):

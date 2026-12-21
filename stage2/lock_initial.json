@@ -1,0 +1,24 @@
+{
+  "plan_sha": "c8358631f04de51e87679cef846cae67f48a1159b6541cab4b3ecd43dd494bab",
+  "code": {
+    "alignment.py": "f2603a2e9814479706d81754ac6a46e7638ae02d879d32792f7f29d824526f43",
+    "credit.py": "64b4c636c1516c8b4b9fd2e0f85d8232bfb4aa57c71c80eaa630005938be0777",
+    "experiment.py": "573c446e6d85ad75120d15e07cf8db462ebd3c27d193fd30d4eae757d327e152",
+    "extra.py": "00db693aa7471ace64553c0b558a58539bcf539245345d417e46415e6aeeccdb",
+    "diagnose.py": "f78ed5ae850eb6971be86b6887044f10df277edac60bccaeb2d01dd969e7ad0e",
+    "task.py": "ad44a7e394171f7ccd3ede183d39ad0fdc4970e4e1a3c41e7112c2c73589d427",
+    "trainer.py": "c7d5745d90ba23ae82194e34d7621c3b409ecec18aeb640489f9648389546278",
+    "snapshot.py": "5f868ce01fbf652e58f67f9f7393cbb26e98de9891dc3901af7a868b2a1d0a5f",
+    "requirements-core.txt": "de460282ccda5c7ba473930e016ef2923ae53d9a6d4319a5dff0ce04d95ed6ee",
+    "results/modelscope-files.json": "e3116c2509193ef4146777f2d810949e6dbb6110ab154d2ab11b0b607b6cbedb",
+    "stage2/__init__.py": "10970b6db16c24a8b4f659ac4b00156a66af435c545fda52772375292c98d55b",
+    "stage2/data.py": "8938bc1702e5bf0093713f7a7866285779c2fc340e4be835957418d38a549ce3",
+    "stage2/metrics.py": "382cf802e38e06fc3e14fc1ad8f2aaa15aae67f1fc6a7a8c42854e933f347caa",
+    "stage2/train.py": "7ee6d5e5db99586b273137cbe057c6f57bc02794578747e245fdab894d75cc48",
+    "stage2/pipeline.py": "5117a7335cd73d70436fd9330cb1f0a5a118704cd2968200332e33ab3c410df1",
+    "stage2/evaluate.py": "9fd7ed4302c3c621983bb839ca1668f6a748b88e6999112d0e3668fe5f22fc68",
+    "stage2/archive.py": "31743a5e204d06b70d2abcc3ddcd83e5815ff91d9233bd9adbb3caff55cf9c71",
+    "stage2/run.sh": "3c7a805410eeeb767b801890f173abc585273cd7eef4cce6f3b46ba7478bc023",
+    "stage2/test_stage2.py": "ff1d6a096475ca0116134b3524e8d303fbca11864138bec3a756a1ebde2a33f4"
+  }
+}

@@ -79,7 +79,8 @@ def launch(arm,seed):
         grad=supervise(model,opt,rows,tok.pad_token_id) if cfg_sft else update(model,opt,rows,32,tok.pad_token_id)
         stop=tick()
         if step==1:
-            assert grad['grad_norm']>0 and (cfg_sft or grad['max_param_delta']>0)
+            # An all-tied first RL batch legitimately produces a zero update.
+            assert grad['grad_norm']>0 if cfg_sft else ((grad['grad_norm']>0)==(grad['max_param_delta']>0))
         stats=dict(step=step,seconds=stop-t,generation_s=0. if cfg_sft else tgen-t,
                    update_s=stop-tf,train_prefix=prefix,train_actions=tokens,sampled=0 if cfg_sft else tokens,
                    verifier=0 if cfg_sft else len(rows),peak_gib=peak(),**grad)

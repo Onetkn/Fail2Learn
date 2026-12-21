@@ -13,3 +13,10 @@ formal/crux/
 formal/reference/repo.zip
 formal/reference/cruxeval-main/
 formal/.transfer/
+stage2/exports/
+stage2/input/
+stage2/mirror/
+stage2/jobs/
+stage2/dev/
+stage2/sealed/
+*.pt

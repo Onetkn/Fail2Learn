@@ -1,0 +1,173 @@
+[
+  {
+    "name": "formal-binary-42.zip",
+    "sha256": "1c8b5dfc674a82f4f84857b201c67780d76a866ce57c4b699b499e0ac5198968",
+    "files": {
+      "formal/binary-42/adapter/adapter_config.json": "dc75bdf73e09e8292de28fb17ad7ed40b52ea63bdb0cf1a0cebd2923b929b245",
+      "formal/binary-42/adapter/adapter_model.safetensors": "dbef5ce784fc5ac2c5a9ff4590a18a4043229f3f7567bf6e0cb0d525a7821d53",
+      "formal/binary-42/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-binary-43.zip",
+    "sha256": "71326a7edebd4f832ac1b6bb1042c65e3cf58ad899d857b9978c03d7537bf0c1",
+    "files": {
+      "formal/binary-43/adapter/adapter_config.json": "dc75bdf73e09e8292de28fb17ad7ed40b52ea63bdb0cf1a0cebd2923b929b245",
+      "formal/binary-43/adapter/adapter_model.safetensors": "d21a053e0ffec6a948a55a07e2b4817d8ff7d482e74127af68abe56e5080576d",
+      "formal/binary-43/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-binary-44.zip",
+    "sha256": "b08a7aa272da2ffac632f1404463b32ecfd7840c37d473d60f96f976c4b7a294",
+    "files": {
+      "formal/binary-44/adapter/adapter_config.json": "a7a2fb20d152d30eb9ee84483544783789f6392f253ea208550aa2e5bb03cc7b",
+      "formal/binary-44/adapter/adapter_model.safetensors": "cda7064fb5537961b26c1b05da2ecaa894fac7fe37af2ea402f6da8bbca22089",
+      "formal/binary-44/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-first_error-42.zip",
+    "sha256": "ee528aaba4b324d8d811b7daa9a74461bd4663beab85ef37a86388fe9c1b99b1",
+    "files": {
+      "formal/first_error-42/adapter/adapter_config.json": "b6ca876b63292d861526b507dc5498cdd501be284f10587db6103af6ffa297d3",
+      "formal/first_error-42/adapter/adapter_model.safetensors": "66224ab90c2e6cae57ac1e19271dfa27342b8f94514f3b10efc46ee8b1e71e13",
+      "formal/first_error-42/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-first_error-43.zip",
+    "sha256": "50444cc6d1b57159623cfd2f46477c70ad29c67b3d640ae04d50fb48cbfec273",
+    "files": {
+      "formal/first_error-43/adapter/adapter_config.json": "abbf27ef769edd3d1574040061770bf1a8f32d78f343c3a965c84fcb58f67957",
+      "formal/first_error-43/adapter/adapter_model.safetensors": "610ebf5f15132870d0b553a2a9270771487ca50e80783aaf325b6a47a1ae6801",
+      "formal/first_error-43/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-first_error-44.zip",
+    "sha256": "c937da68b26c3a3880eba320d8ad3bd9b4e7f0dffb4082b7721daf022a35e282",
+    "files": {
+      "formal/first_error-44/adapter/adapter_config.json": "e77e8dea8dea79eb792a959441f1b8685d34a7a7a10abd110cb6b4490a7839f2",
+      "formal/first_error-44/adapter/adapter_model.safetensors": "30dc6f41bdb6523e50a810f3d9a7086180a9e8791d4f43ff8d53ffa1c1b277e1",
+      "formal/first_error-44/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-sft-42.zip",
+    "sha256": "089d71fda21afe6c7f719b7810936d54fdf42693c1fe882b5ac04b01c1a90c3f",
+    "files": {
+      "formal/sft-42/adapter/adapter_config.json": "200a9075657c7aa70afa16a5634cd7c60effc02469ddcdaa64a0429c83f8f50a",
+      "formal/sft-42/adapter/adapter_model.safetensors": "84c1478b30bdedd4f517d85dab272797a7c0d6693063705a9c2ccedf1dbb1584",
+      "formal/sft-42/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-step-42.zip",
+    "sha256": "b20e50883c1d801cb020c8fe2e7fdd65fa3ec0fee92628d811fa3e3019f4b2e4",
+    "files": {
+      "formal/step-42/adapter/adapter_config.json": "8d0041464f1c54b64056414ba7ecb787e453835150f1413fb55dbba9789e3d29",
+      "formal/step-42/adapter/adapter_model.safetensors": "7573803f26f22872a072c7e7fcdd720d8d9a5ddd84f7e84092f5e067f4c07f56",
+      "formal/step-42/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-step_shuffle-42.zip",
+    "sha256": "a9f6510a2067366698df441e117cdd6fc62947ef165f423c4b9e85ab651654ae",
+    "files": {
+      "formal/step_shuffle-42/adapter/adapter_config.json": "75a2807c261553e96f6f414e5f50265ffda2b03b3142e81bc7cfa85ebb6b1b7c",
+      "formal/step_shuffle-42/adapter/adapter_model.safetensors": "414361928b178620195c9ad0a35dfb252ef01b168c6b95e4f97be73558f703a8",
+      "formal/step_shuffle-42/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-trace_numeric-42.zip",
+    "sha256": "224db2cbeb834318f897fda746fa774231e6113268320c3754a2e12fbf1e26f2",
+    "files": {
+      "formal/trace_numeric-42/adapter/adapter_config.json": "abbf27ef769edd3d1574040061770bf1a8f32d78f343c3a965c84fcb58f67957",
+      "formal/trace_numeric-42/adapter/adapter_model.safetensors": "618bc3e814ac65e541456d3f1b1f41c935d2a1d78579d5f1e0e6e20359d7b2ed",
+      "formal/trace_numeric-42/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-trace_scalar-42.zip",
+    "sha256": "b4dd81d662d170ea0bb05b786ed12ed417263b66f307112b949e888d288b54f7",
+    "files": {
+      "formal/trace_scalar-42/adapter/adapter_config.json": "a1bcbb5138ae131e06e3835ab1d85d11b0c6fa7e25336f8d618f3565885d2040",
+      "formal/trace_scalar-42/adapter/adapter_model.safetensors": "3e2ac38ea4ba7a05081485d08afd45e2458d0f84d25696f511ee80009b194fff",
+      "formal/trace_scalar-42/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-trace_scalar-43.zip",
+    "sha256": "e4670f628f5346d42a819679bc099e65125dab42b580575d5afe0804937823d5",
+    "files": {
+      "formal/trace_scalar-43/adapter/adapter_config.json": "c9bfc199b83ef0bf3efff153c778c042ab9f31492fa21abdb196bb277cb44099",
+      "formal/trace_scalar-43/adapter/adapter_model.safetensors": "81b9bb388ab212205e05f94b0b4382fdd26d57fa6105649ad34cc8a4f24519da",
+      "formal/trace_scalar-43/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "formal-trace_scalar-44.zip",
+    "sha256": "eac5736b111176801b79bf6f4626d65151e8a5de974f7ccce17aa867df96732a",
+    "files": {
+      "formal/trace_scalar-44/adapter/adapter_config.json": "b644ce09f3c9585cb6fab4fa7e0d8140a7011840541c7966af73e2e72d913c1e",
+      "formal/trace_scalar-44/adapter/adapter_model.safetensors": "709d4ada8313fd40165863b12749780707045d6b35f73eda4468373d89a5aee8",
+      "formal/trace_scalar-44/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "runs-check-binary.zip",
+    "sha256": "5c8256c0863d9b13c02c99417a8def3c25aad41a858ceb4f80330b66150a0cdf",
+    "files": {
+      "runs/check-binary/adapter/adapter_config.json": "0b10311891e193be0e795aea6690bcf261fe3cdd32ae9e73b3661028f8ff4239",
+      "runs/check-binary/adapter/adapter_model.safetensors": "7bcf387a65da4a9810014d309851c2ff47a884ba94286903da9734bad092c2a7",
+      "runs/check-binary/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "runs-check-step.zip",
+    "sha256": "a3ae02cdad10d644745bfd7344915c9c09bb710f6e36564dbff31008cfb932c9",
+    "files": {
+      "runs/check-step/adapter/adapter_config.json": "a1bcbb5138ae131e06e3835ab1d85d11b0c6fa7e25336f8d618f3565885d2040",
+      "runs/check-step/adapter/adapter_model.safetensors": "3e9d434651b0f121e47324c054cf502ec4294ccd8553c49c4c57f2d7be1a027e",
+      "runs/check-step/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "runs-check-step_shuffle.zip",
+    "sha256": "0044092dd883583b8cf5627b7d8570408d43e6bcb9846db49b23ad17062c2a78",
+    "files": {
+      "runs/check-step_shuffle/adapter/adapter_config.json": "828ca0e845274bb958bca1b9d4b2a6bd22e9cbc48410960e4c0ebb45e00d6a1c",
+      "runs/check-step_shuffle/adapter/adapter_model.safetensors": "52ae1378280430c39722a269fbf10d1a12b476315e04fb3dc8f3f72f0d9875b3",
+      "runs/check-step_shuffle/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "runs-check-trace_scalar.zip",
+    "sha256": "9abd8c18a426d3d6d65133efa5f7db25603355cc605d3ce89d1dbcd46ad15891",
+    "files": {
+      "runs/check-trace_scalar/adapter/adapter_config.json": "a33093654be41e3d6f0f83d1e1c1cb7184b7937c8a445b5633e80e34546af9c6",
+      "runs/check-trace_scalar/adapter/adapter_model.safetensors": "60bd00cb560b14d056ad5c411d819deb3a347fe7a8aad756e5661104914516ae",
+      "runs/check-trace_scalar/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "runs-smoke-01.zip",
+    "sha256": "ffb537b1de8aef3280c4cd417a04037e4b90135dad39874c04f94df19df8ae46",
+    "files": {
+      "runs/smoke-01/adapter/adapter_config.json": "200a9075657c7aa70afa16a5634cd7c60effc02469ddcdaa64a0429c83f8f50a",
+      "runs/smoke-01/adapter/adapter_model.safetensors": "3e9d434651b0f121e47324c054cf502ec4294ccd8553c49c4c57f2d7be1a027e",
+      "runs/smoke-01/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  },
+  {
+    "name": "runs-timing-01.zip",
+    "sha256": "02222a0b745213abf337a5be6ae318e586b03d11aa812076fa4c1508c06f33be",
+    "files": {
+      "runs/timing-01/adapter/adapter_config.json": "dc75bdf73e09e8292de28fb17ad7ed40b52ea63bdb0cf1a0cebd2923b929b245",
+      "runs/timing-01/adapter/adapter_model.safetensors": "27ec182cad684ee9ac82d98cc3200143cf5c71b99b9c6e1a00ad7ef7d653de12",
+      "runs/timing-01/adapter/README.md": "9e08c3aeed0f65be39f5f85eddff0d548945cb9f812adfd53c5e5e354af43731"
+    }
+  }
+]

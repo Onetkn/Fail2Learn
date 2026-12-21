@@ -1,10 +1,12 @@
 # Fail2Learn 第二阶段 · 复核与迁移
 
-[研究方案](plan.json) · [代码与参数锁定](lock.json) · [旧题诊断](diagnostics.md) · [数据摘要](data/manifest.json) · [私有仓库](https://github.com/Onetkn/Fail2Learn)
+[研究结论](REPORT.md) · [逐题复核](review.html) · [实验方法](METHODS.md) · [时间与备份](STATUS.md) · [口述稿](INTERVIEW.md)
+
+[研究方案](plan.json) · [代码与参数锁定](lock.json) · [旧题诊断](diagnostics.md) · [数据摘要](data/manifest.json) · [GitHub 仓库](https://github.com/Onetkn/Fail2Learn)
 
 ## 在其他机器上恢复
 
-仓库保留源码、评测协议、程序数据、统计表及各次实验的 SHA-256。私有 Release 按训练和评测任务拆包，下载任意一组即可单独核验。恢复命令会拒绝覆盖哈希不符的已有文件。请使用有此仓库读取权限的工作站和已登录的 GitHub CLI。只运行统计复核时无需 GPU 或底模。
+仓库保留源码、评测协议、程序数据、统计表及各次实验的 SHA-256。GitHub Release 按训练和评测任务拆包，下载任意一组即可单独核验。恢复命令会拒绝覆盖哈希不符的已有文件。请使用有此仓库读取权限的工作站和已登录的 GitHub CLI。只运行统计复核时无需 GPU 或底模。
 
 ```bash
 gh repo clone Onetkn/Fail2Learn
@@ -57,4 +59,4 @@ bash stage2/run.sh
 
 工作站用 Paramiko 和已核实的 SSH 主机公钥运行 `python -m stage2.pull --host HOST --port PORT`，按提示输入密码。缺省远端路径为 /root/autodl-tmp/Fail2Learn。脚本断点续传、逐包核验、解包并按文件核验，保留已有内容。默认保持实例运行。专用实例取得明确授权后加 `--shutdown` 才会在整体清单与本地完全一致且 GPU 空闲时执行关机。
 
-本轮工作站同时运行 `python -m stage2.publish`。它在检测到完成清单后将每个新包同步到对应的私有 Release，核对 GitHub 返回的 SHA-256，再生成汇总索引。两进程各自独立，GPU 关机无需等待 GitHub 传输。仓库名和版本号在 archive.py 中固定，重复上传不会覆盖不同内容。新的研究轮次需使用新目录、标签与独立清单，先推送该轮代码和方案，并在私有仓库建立对应的 Release 草稿。
+本轮工作站同时运行 `python -m stage2.publish`。它先确认目标仓库为私有，再将核验完成的每个新包同步到对应的 Release 草稿，核对 GitHub 返回的 SHA-256，再生成汇总索引。两进程各自独立，GPU 关机无需等待 GitHub 传输。仓库名和版本号在 archive.py 中固定，重复上传不会覆盖不同内容。新的研究轮次需使用新目录、标签与独立清单，先推送该轮代码和方案，并在私有仓库建立对应的 Release 草稿。

@@ -20,3 +20,4 @@ stage2/jobs/
 stage2/dev/
 stage2/sealed/
 *.pt
+stage2/compute/

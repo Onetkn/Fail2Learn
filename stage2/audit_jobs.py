@@ -1,7 +1,8 @@
 """Recompute rewards on every actual draw. Verify the cold starts and order within seed."""
 from pathlib import Path
 from collections import Counter,defaultdict
-import random
+import argparse, random
+from stage2.records import records,weight_sha
 import torch
 from stage2.data import ROOT,load,read,lines,sha,meta
 from stage2.metrics import table,advantage,replay
@@ -11,13 +12,14 @@ from alignment import parse
 from experiment import digest
 from stage2.analyze import PLAN,DEST
 
-def inspect_job(name):
+def inspect_job(name,raw_only=False):
     a,seed=name.split('-')
     seed=int(seed)
     f=ROOT/'jobs'/name
     args=read(f/'args.json')
     result=read(f/'summary.json')
-    weight=sha(f/'adapter/adapter_model.safetensors')
+    fingerprint=weight_sha if raw_only else sha
+    weight=fingerprint(f/'adapter/adapter_model.safetensors')
     assert result['sha256']==weight and args['plan']==sha(ROOT/'plan.json')
     if name=='S0-42':
         assert weight==PLAN['old']['sft-42']
@@ -32,15 +34,16 @@ def inspect_job(name):
     assert (count,batch,result['steps'])==(120,8,120)
     is_sft=a[0]=='S'
     if a!='S0':
-        assert args['initial_sha256']==sha(ROOT/'jobs'/f'S0-{seed}'/'adapter/adapter_model.safetensors')
+        assert args['initial_sha256']==fingerprint(ROOT/'jobs'/f'S0-{seed}'/'adapter/adapter_model.safetensors')
     assert args['initial_sha256']!=weight
     data=make_data()['train'] if a=='S0' else load('newtrain')
     order=random.Random(seed).sample(data,len(data))[:count*batch]
     assert args['data_sha256']==digest(data) and args['order_sha256']==digest([x['pair'] for x in order])
-    state=torch.load(f/'state.pt',weights_only=True,map_location='cpu')
-    assert state['step']==120 and state['optimizer']['state'] and len(state['cuda_rng'])>0
-    assert all(int(x['step'])==120 for x in state['optimizer']['state'].values())
-    del state
+    if not raw_only:
+        state=torch.load(f/'state.pt',weights_only=True,map_location='cpu')
+        assert state['step']==120 and state['optimizer']['state'] and len(state['cuda_rng'])>0
+        assert all(int(x['step'])==120 for x in state['optimizer']['state'].values())
+        del state
     stats=list(lines(f/'steps.jsonl'))
     assert [r['step'] for r in stats]==list(range(1,count+1))
     records=list(lines(f/'draws.jsonl'))
@@ -84,7 +87,8 @@ def inspect_job(name):
     column=[dict(model=name,length=l,position=k,**v,per1000=v['active']*1000/v['digits'] if v['digits'] else None)
             for (l,k),v in sorted(cols.items())]
     return summary,column,[r['prompt_ids'] for r in records[::args['draws']]]
-def audit():
+def audit(raw_only=False):
+    if raw_only:records('verify')
     for p,h in read(ROOT/'lock.json')['code'].items():assert sha(p)==h,p
     wall=list(lines(ROOT/'compute/timing.jsonl'))
     table(DEST/'wall.csv',wall)
@@ -95,7 +99,7 @@ def audit():
         matched=[]
         for a in PLAN['jobs']:
             name=f'{a}-{seed}'
-            r,c,order=inspect_job(name)
+            r,c,order=inspect_job(name,raw_only)
             if a!='S0':matched.append(order)
             rows.append(dict(**r,wall_s=times.get(name)))
             columns.extend(c)
@@ -105,4 +109,7 @@ def audit():
         assert len(batches)==4 and len(set(batches))==1
     table(DEST/'training.csv',rows)
     table(DEST/'online_columns.csv',columns)
-if __name__=='__main__':audit()
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('--records-only',action='store_true',help='Skip reading weights and optimizer tensors, check their recorded identities only')
+    audit(p.parse_args().records_only)

@@ -3,6 +3,7 @@ from collections import defaultdict,Counter
 import csv, json, argparse,random
 import numpy as np
 from alignment import parse
+from stage2.records import weight_sha
 from stage2.data import ROOT,sha,load,read,lines
 from stage2.metrics import pair,table
 
@@ -64,7 +65,7 @@ def read_eval(name,part,qs,times):
         key={'E1':'binary','E2':'trace_scalar','E3':'step','E4':'first_error'}[a]+'-'+s
         assert args['sha256']==PLAN['old'][key]
     elif name!='E0':
-        assert args['sha256']==sha(ROOT/'jobs'/name/'adapter/adapter_model.safetensors')
+        assert args['sha256']==weight_sha(ROOT/'jobs'/name/'adapter/adapter_model.safetensors')
     else:assert args['sha256'] is None
     info=read(d/'summary.json')['parts'][part]
     path=d/(part+'.jsonl')

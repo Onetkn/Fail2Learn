@@ -1,0 +1,238 @@
+[
+  {
+    "tag": "local_win_pair_loss",
+    "id": "main-0713",
+    "seed": "42",
+    "truth": [
+      [
+        -3,
+        2,
+        1,
+        -1,
+        5
+      ],
+      [
+        -3,
+        -8,
+        -9,
+        -11,
+        -5
+      ]
+    ],
+    "initial": "0",
+    "left": "R6",
+    "right": "R3",
+    "right_part": "main",
+    "left_out": [
+      [
+        3,
+        -2,
+        -3,
+        -5,
+        1
+      ],
+      [
+        -3,
+        -8,
+        -9,
+        -11,
+        -5
+      ]
+    ],
+    "right_out": [
+      [
+        3,
+        -2,
+        -3,
+        -1,
+        5
+      ],
+      [
+        -3,
+        -8,
+        -9,
+        -11,
+        -5
+      ]
+    ],
+    "left_delta_correct": "8",
+    "right_delta_correct": "7"
+  },
+  {
+    "tag": "sft_wins",
+    "id": "main-0012",
+    "seed": "42",
+    "truth": [
+      [
+        7,
+        3,
+        12,
+        11,
+        19
+      ],
+      [
+        7,
+        3,
+        12,
+        11,
+        3
+      ]
+    ],
+    "initial": "9",
+    "left": "R4",
+    "right": "S1",
+    "right_part": "main",
+    "left_out": [
+      [
+        7,
+        3,
+        12,
+        11,
+        19
+      ],
+      [
+        7,
+        3,
+        4,
+        3,
+        11
+      ]
+    ],
+    "right_out": [
+      [
+        7,
+        3,
+        12,
+        11,
+        19
+      ],
+      [
+        7,
+        3,
+        12,
+        11,
+        3
+      ]
+    ],
+    "left_delta_correct": "8",
+    "right_delta_correct": "10"
+  },
+  {
+    "tag": "process_wins",
+    "id": "main-0020",
+    "seed": "42",
+    "truth": [
+      [
+        12,
+        21,
+        28,
+        32,
+        29
+      ],
+      [
+        12,
+        21,
+        28,
+        24,
+        21
+      ]
+    ],
+    "initial": "4",
+    "left": "R4",
+    "right": "R1",
+    "right_part": "main",
+    "left_out": [
+      [
+        12,
+        21,
+        28,
+        32,
+        29
+      ],
+      [
+        12,
+        21,
+        28,
+        24,
+        21
+      ]
+    ],
+    "right_out": [
+      [
+        12,
+        21,
+        28,
+        32,
+        29
+      ],
+      [
+        12,
+        21,
+        14,
+        10,
+        7
+      ]
+    ],
+    "left_delta_correct": "10",
+    "right_delta_correct": "9"
+  },
+  {
+    "tag": "equivalent_rewrite_loses",
+    "id": "main-0012",
+    "seed": "42",
+    "truth": [
+      [
+        7,
+        3,
+        12,
+        11,
+        19
+      ],
+      [
+        7,
+        3,
+        12,
+        11,
+        3
+      ]
+    ],
+    "initial": "9",
+    "left": "S1",
+    "right": "S1",
+    "right_part": "swap",
+    "left_out": [
+      [
+        7,
+        3,
+        12,
+        11,
+        19
+      ],
+      [
+        7,
+        3,
+        12,
+        11,
+        3
+      ]
+    ],
+    "right_out": [
+      [
+        7,
+        3,
+        12,
+        11,
+        19
+      ],
+      [
+        7,
+        3,
+        12,
+        11,
+        19
+      ]
+    ],
+    "left_delta_correct": "10",
+    "right_delta_correct": "9"
+  }
+]

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fail2Learn · 第二阶段逐题复核</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f3;--panel:#fff;--fg:#122e35;--muted:#52666b;--line:#dbe4e2;--accent:#17685b;--good:#0e664b;--goodBg:#e6f5ed;--bad:#9c392f;--badBg:#fff0ed;--warn:#905006;--warnBg:#fff0cb;--code:#eff3f4}
+@media(prefers-color-scheme:dark){:root{--bg:#102024;--panel:#162c30;--fg:#f1f6f4;--muted:#b2c4c6;--line:#385054;--accent:#83d2c0;--good:#97e3c3;--goodBg:#134138;--bad:#ffbab1;--badBg:#482622;--warn:#f8d484;--warnBg:#463619;--code:#0f2025}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}main{width:min(1090px,94vw);margin:35px auto 50px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,35px);font-weight:650;letter-spacing:-.03em}h2{font-size:19px;font-weight:600}header p,small,footer,.note,label{color:var(--muted)}.brand{font-size:12px;color:var(--accent);letter-spacing:.13em;font-weight:700}.toolbar,.nav,.legend,.stats,.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.toolbar{margin:24px 0 12px}.toolbar label{flex:1 1 130px}.toolbar label.wide{flex:1.45 1 170px}label{font-size:13px}select,button{font:inherit;color:var(--fg);background:var(--panel);padding:8px;border:1px solid var(--line);border-radius:6px;cursor:pointer;min-height:42px;max-width:100%}select{display:block;width:100%;margin-top:4px;font-size:15px}button{padding-inline:14px}button:disabled{cursor:default;opacity:.48}button:hover:not(:disabled){border-color:var(--accent)}.stats{justify-content:space-between;border-block:1px solid var(--line);padding:14px 0;margin:18px 0}.stats strong{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--accent)}.nav select{width:auto;flex:0 1 auto;margin:0}.nav .note{margin-left:auto}.note{font-size:13px}.legend{margin:16px 0 10px;font-size:13px;gap:6px 14px}.tag{padding:3px 7px;border-radius:4px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}.head{justify-content:space-between}.head small{font-variant-numeric:tabular-nums}pre{margin:14px 0 20px;padding:14px;background:var(--code);border-radius:6px;line-height:1.5;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}table{border-spacing:4px;font-variant-numeric:tabular-nums;width:100%;table-layout:fixed}th,td{text-align:center;padding:6px 1px;overflow-wrap:anywhere;border-radius:4px}th{font-size:13px;color:var(--muted);font-weight:500}th:first-child{width:65px;text-align:left}td{font:600 15px/1.5 ui-monospace,monospace}td sup{font-size:10px}th.eq{background:var(--fg);color:var(--panel)}.correct{color:var(--good);background:var(--goodBg)}.wrong{color:var(--bad);background:var(--badBg)}.drift{color:var(--warn);background:var(--warnBg)}.blank{background:var(--code);color:var(--muted)}.desc{font-size:13px;color:var(--muted);margin-top:7px}footer{font-size:13px;margin-top:19px}#none{padding:20px 0}.card[hidden],.cards[hidden]{display:none}
+@media(max-width:800px){.cards{grid-template-columns:1fr}.nav .note{margin-left:0}.toolbar label,.toolbar label.wide{flex:1 1 44%}.toolbar select{font-size:14px}.toolbar label.wide:last-child{flex:1 1 100%}.stats{gap:8px 20px}}
+@media(max-width:480px){main{margin-top:18px}.card{padding:11px}pre{font-size:13px;padding:9px}td{font-size:13px}th:first-child{width:44px}th{font-size:12px}.nav{gap:6px}.nav button{font-size:14px;padding-inline:8px}.nav select{padding-inline:5px}.stats strong{font-size:18px}table{border-spacing:3px}.tag{font-size:12px}.toolbar{margin-top:15px}}
+</style></head><body>
+<main><header><div class="brand">FAIL2LEARN　/　PHASE 2</div><h1>模型在哪一步算错了？</h1>
+<p>1,200 对封存程序，每对只改比较符。两侧末值都正确才算通过。</p></header>
+<div class="toolbar">
+<label>模型 A<select id="a"></select></label><label>模型 B<select id="b"></select></label>
+<label>训练种子<select id="seed"><option>42</option><option>43</option><option>44</option></select></label>
+<label class="wide">程序写法<select id="split"><option value="main">原始条件</option><option value="swap">取反并交换分支</option></select></label>
+<label class="wide">查看题对<select id="filter"><option value="all">全部题对</option><option value="win">只有 A 通过</option><option value="loss">只有 B 通过</option><option value="both">两者都通过</option><option value="neither">两者都失败</option><option value="risk">A 转移更准却丢分</option><option value="flip">改写改变 A 的成败</option></select></label>
+</div>
+<div class="stats" id="stats"></div>
+<div class="nav"><button type="button" id="prev">上一对</button><select id="id" aria-label="程序编号"></select><button id="next" type="button">下一对</button><span class="note" id="count"></span></div>
+<div class="legend"><span class="tag correct">✓ 状态正确</span><span class="tag drift">↗ 增量对，状态错</span><span class="tag wrong">× 两者都错</span><span class="tag blank">— 无效</span><span>△ 纠偏到真值</span></div>
+<p hidden id="none">没有符合这个条件的程序对。</p>
+<div class="cards" aria-live="polite" id="cases"></div>
+<footer>深色表头标出等号命中轮次。增量使用当前预测减上一预测，第一轮减初值。上方准确率按所选种子的全部 1,200 对计算，筛选只影响逐题浏览。E3 仅有种子 42，S0 的种子 42 复用第一阶段 SFT。E0 为同一底模。</footer>
+</main>
+<script type="application/json" id="data">/* DATA */</script>
+<script>
+'use strict';
+const db=JSON.parse(document.getElementById('data').textContent), el=k=>document.getElementById(k);
+const titles={S0:'SFT 起点',S1:'继续 SFT',R1:'末值奖励',R3:'逐步状态',R4:'首错屏蔽',R6:'局部转移',E0:'底模',E1:'旧二值',E2:'旧轨迹标量',E3:'旧逐步',E4:'旧首错'};
+for(const k of ['a','b'])for(const [key,v] of Object.entries(titles))el(k).add(new Option(key+'  '+v,key));
+el('a').value='R4';el('b').value='S1';
+const name=k=>el(k).value+(el(k).value==='E0'?'':'-'+el('seed').value);
+const start=code=>BigInt(code.split('\n')[0].split('=')[1].trim());
+const state=(t,p,j)=>p!==null && String(t[j])===p[j];
+const local=(t,p,j,s)=>p!==null && BigInt(t[j])-(j?BigInt(t[j-1]):s)===BigInt(p[j])-(j?BigInt(p[j-1]):s);
+function scored(set,name,i){
+ const q=set.programs[i],s=start(q[0]),p=set.pred[name][i];
+ let hit=true,ok=0;
+ for(let b=0;b<2;b++){
+    if(!state(q[b+2],p[b],4))hit=false;
+    for(let j=0;j<5;j++)ok+=Number(local(q[b+2],p[b],j,s));
+ }
+ return {hit,ok};
+}
+function refresh(){
+ const old=el('id').value;
+ for(const k of ['a','b']){
+    const dis=el('seed').value!=='42';
+    el(k).querySelector('option[value="E3"]').disabled=dis;
+    if(dis && el(k).value==='E3')el(k).value=k==='a'?'R3':'R4';
+ }
+ const part=el('split').value, set=db[part], filter=el('filter').value;
+ let na=0,nb=0,shown=0;
+ const choices=document.createDocumentFragment();
+ for(let i=0;i<set.programs.length;i++){
+    const a=scored(set,name('a'),i),b=scored(set,name('b'),i);
+    na+=Number(a.hit);nb+=Number(b.hit);
+    const show=filter==='all'||(filter==='win'&&a.hit&&!b.hit)||(filter==='loss'&&!a.hit&&b.hit)||
+      (filter==='both'&&a.hit&&b.hit)||(filter==='neither'&&!a.hit&&!b.hit)||
+      (filter==='risk'&&!a.hit&&b.hit&&a.ok>b.ok)||
+      (filter==='flip'&&a.hit!==scored(db[part==='main'?'swap':'main'],name('a'),i).hit);
+    if(show){choices.appendChild(new Option('main-'+String(i).padStart(4,'0'),i));shown++}
+ }
+ el('id').replaceChildren(choices);
+ if(old!==''&&[...el('id').options].some(o=>o.value===old))el('id').value=old;
+ el('id').disabled=!shown;
+ const pct=n=>(100*n/set.programs.length).toFixed(2);
+ el('stats').innerHTML='<span>A · '+name('a')+'　<strong>'+pct(na)+'%</strong>　'+na+' 对</span><span>B · '+name('b')+'　<strong>'+pct(nb)+'%</strong>　'+nb+' 对</span><span>差值　<strong>'+(na>nb?'+':'')+pct(na-nb)+'</strong> 个百分点</span>';
+ draw();
+}
+function draw(){
+ const box=el('cases'),num=el('id').options.length,idx=el('id').selectedIndex;
+ box.replaceChildren();box.hidden=!num;el('none').hidden=!!num;
+ el('prev').disabled=idx<=0;el('next').disabled=idx+1>=num;
+ el('count').textContent=num?'第 '+(idx+1)+' / '+num+' 对':'0 对';
+ if(!num)return;
+ const set=db[el('split').value],i=Number(el('id').value),q=set.programs[i],s=start(q[0]),eq=q[2].findIndex((x,k)=>x!==q[3][k]);
+ for(let side=0;side<2;side++){
+    const card=document.createElement('section');card.className='card';
+    const op=q[side].split('\n')[2].trim().slice(3,-1),t=q[side+2];
+    card.innerHTML='<div class="head"><h2></h2><small>第 '+(eq+1)+' 轮命中等号</small></div><pre></pre><table><thead></thead><tbody></tbody></table>';
+    card.querySelector('h2').textContent=op;card.querySelector('pre').textContent=q[side];
+    card.querySelector('thead').innerHTML='<tr><th>轮次</th>'+t.map((_,j)=>'<th class="'+(j===eq?'eq':'')+'">'+(j+1)+'</th>').join('')+'</tr>';
+    const body=card.querySelector('tbody');
+    body.innerHTML='<tr><th>真值</th>'+t.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+    const notes=[];
+    for(const k of ['a','b']){
+        const r=body.insertRow(),p=set.pred[name(k)][i][side];
+        const lab=document.createElement('th');lab.textContent=k.toUpperCase()+' '+el(k).value;r.append(lab);
+        let hits=0;
+        for(let j=0;j<5;j++){
+            const cell=r.insertCell(),c=state(t,p,j),ok=local(t,p,j,s);
+            hits+=Number(ok);cell.className=!p?'blank':c?'correct':ok?'drift':'wrong';
+            cell.textContent=p?p[j]:'—';
+            const sup=document.createElement('sup');sup.textContent=!p?'':c?(ok?'✓':'△'):ok?'↗':'×';cell.append(sup);
+        }
+        notes.push(k.toUpperCase()+'  '+(state(t,p,4)?'末值对':'末值错')+' · 增量 '+hits+'/5');
+    }
+    const note=document.createElement('p');note.className='desc';note.textContent=notes.join('　　 ');card.append(note);box.append(card);
+ }
+}
+for(const k of ['a','b','seed','split','filter'])el(k).onchange=refresh;
+el('prev').onclick=()=>{el('id').selectedIndex--;draw()};
+el('next').onclick=()=>{el('id').selectedIndex++;draw()};
+el('id').onchange=draw;
+refresh();
+</script></body></html>

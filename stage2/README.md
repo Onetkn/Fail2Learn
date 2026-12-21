@@ -10,14 +10,26 @@
 gh repo clone Onetkn/Fail2Learn
 cd Fail2Learn
 python bundle.py restore
+python -m stage2.records restore
+python -m unittest -q
+python -m stage2.offline
+python -m stage2.normalize
+python -m stage2.figures
+python -m stage2.audit_jobs --records-only
+python -m stage2.analyze
+python -m stage2.supplement
+python -m stage2.examples
+python -m stage2.exploratory
+python -m stage2.viewer
+```
+
+上述命令只从仓库中的 [observations.zip](observations.zip) 和第一阶段记录恢复逐题数据，复核权重标识时读取清单。需要完整检查权重和 AdamW 状态时，再运行以下命令。
+
+```bash
 python -m stage2.archive restore --tag h800-study-v1
 python bundle.py verify
 python -m stage2.archive restore --tag phase2-h800-v1
-python -m unittest -q
-python -m stage2.offline
-python -m stage2.figures
 python -m stage2.audit_jobs
-python -m stage2.analyze
 ```
 
 仅恢复指定模型时使用 `python -m stage2.archive restore --tag phase2-h800-v1 --match 'jobs-R4-42[.]zip'`。常用路径为 `stage2/jobs/R4-42/adapter`。仅看评测可下载对应的 dev 与 sealed 文件。完整审计要求全部 77 份二阶段归档。复核使用 Python 3.12 以上、PyTorch 2.8 以上、NumPy 和 Matplotlib。命令从仓库根目录执行，文件使用 LF 换行。
@@ -30,7 +42,7 @@ S0-42 为第一阶段原 SFT，旧训练仅留下终点 LoRA。新训练的每�
 
 ## 在新卡重做同一协议
 
-使用单独的干净工作副本，保留原始结果目录。在本地恢复第一阶段后执行 `python -m stage2.prepare`，只将代码、数据、锁定清单和 stage2/input 传到 GPU。避免把 GitHub 登录信息传给租用的机器。底模由上面的命令恢复。实验采用 Python 3.12.3、PyTorch 2.8.0+cu128，其他依赖见根目录 requirements-core.txt。
+使用单独的干净工作副本，保留原始结果目录。在本地恢复第一阶段权重后执行 `python -m stage2.prepare`，只将代码、数据、锁定清单和 stage2/input 传到 GPU。避免把 GitHub 登录信息传给租用的机器。底模由上面的命令恢复。实验采用 Python 3.12.3、PyTorch 2.8.0+cu128，其他依赖见根目录 requirements-core.txt。
 
 ```bash
 python -m pip install -r requirements-core.txt
